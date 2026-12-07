@@ -43,6 +43,8 @@ public class TcbCouponRedeemServiceTest {
                 + "\"status\":\"success\","
                 + "\"status_code\":\"FULL_REDEMPTION\","
                 + "\"newly_redeemed\":[{\"gs1\":\"a1\",\"master_offer_file\":\"base-a\"}],"
+                + "\"already_redeemed\":[{\"gs1\":\"a0\"}],"
+                + "\"expired\":[],"
                 + "\"total_gs1s_processed\":1,"
                 + "\"message\":\"Redeemed 1 gs1(s)\","
                 + "\"emailDomain\":\"test.example.org\","
@@ -59,6 +61,8 @@ public class TcbCouponRedeemServiceTest {
                 + "\"newly_redeemed\":["
                 + "{\"gs1\":\"b1\",\"master_offer_file\":\"base-b\"},"
                 + "{\"gs1\":\"b2\",\"master_offer_file\":\"base-b\"}],"
+                + "\"already_redeemed\":[{\"gs1\":\"b0\"}],"
+                + "\"expired\":[{\"gs1\":\"expired-1\"}],"
                 + "\"total_gs1s_processed\":2,"
                 + "\"message\":\"Redeemed 2 gs1(s)\","
                 + "\"emailDomain\":\"test.example.org\","
@@ -86,6 +90,15 @@ public class TcbCouponRedeemServiceTest {
         assertEquals("b1", newlyRedeemed.getJSONObject(1).getString("gs1"));
         assertEquals("b2", newlyRedeemed.getJSONObject(2).getString("gs1"));
 
+        JSONArray alreadyRedeemed = merged.getJSONArray("already_redeemed");
+        assertEquals(2, alreadyRedeemed.length());
+        assertEquals("a0", alreadyRedeemed.getJSONObject(0).getString("gs1"));
+        assertEquals("b0", alreadyRedeemed.getJSONObject(1).getString("gs1"));
+
+        JSONArray expired = merged.getJSONArray("expired");
+        assertEquals(1, expired.length());
+        assertEquals("expired-1", expired.getJSONObject(0).getString("gs1"));
+
         JSONObject masterOfferFiles = merged.getJSONObject("master_offer_files");
         assertTrue(masterOfferFiles.has("base-a"));
         assertTrue(masterOfferFiles.has("base-b"));
@@ -95,6 +108,25 @@ public class TcbCouponRedeemServiceTest {
         assertEquals(2, executionIds.length());
         assertEquals("exec-1", executionIds.getString(0));
         assertEquals("exec-2", executionIds.getString(1));
+    }
+
+    @Test
+    void noRedemptionResponseIncludesEmptyClassificationArrays() throws Exception {
+        String tcbResponse = "{"
+                + "\"status\":\"error\","
+                + "\"status_code\":\"NO_REDEMPTION\","
+                + "\"newly_redeemed\":[],"
+                + "\"total_gs1s_processed\":1,"
+                + "\"message\":\"Redeemed 0 gs1(s)\","
+                + "\"master_offer_files\":{}"
+                + "}";
+
+        JSONObject merged = new JSONObject(
+                TcbCouponRedeemService.mergeRedeemResponses(List.of(tcbResponse)));
+
+        assertEquals(0, merged.getJSONArray("newly_redeemed").length());
+        assertEquals(0, merged.getJSONArray("already_redeemed").length());
+        assertEquals(0, merged.getJSONArray("expired").length());
     }
 
     @Test

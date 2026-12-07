@@ -757,6 +757,10 @@ Redemption returns `status` as `success` or `error`. The supported
 | `NO_REDEMPTION` | No submitted coupons were redeemed. |
 | `INVALID_AUTH` | The access key or access token is missing or was rejected. |
 
+Normal redemption responses contain `newly_redeemed`, `already_redeemed`, and
+`expired` arrays. For batched redemption, the SDK combines each array in
+batch-response order.
+
 Final redemption retries network failures, HTTP `408`, HTTP `429`, and HTTP
 `5xx` responses as follows:
 
@@ -789,6 +793,8 @@ Response:
       "master_offer_file": "811200998845900004"
     }
   ],
+  "already_redeemed": [],
+  "expired": [],
   "total_gs1s_processed": 3,
   "message": "Redeemed 3 gs1(s)"
 }

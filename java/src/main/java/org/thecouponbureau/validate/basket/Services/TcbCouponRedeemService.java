@@ -86,6 +86,8 @@ public class TcbCouponRedeemService {
         try {
             ObjectNode merged = MAPPER.createObjectNode();
             ArrayNode mergedNewlyRedeemed = MAPPER.createArrayNode();
+            ArrayNode mergedAlreadyRedeemed = MAPPER.createArrayNode();
+            ArrayNode mergedExpired = MAPPER.createArrayNode();
             ObjectNode mergedMasterOfferFiles = MAPPER.createObjectNode();
             ArrayNode executionIds = MAPPER.createArrayNode();
             LinkedHashSet<String> messages = new LinkedHashSet<>();
@@ -147,12 +149,9 @@ public class TcbCouponRedeemService {
                     executionIds.add(executionId.asText());
                 }
 
-                JsonNode newlyRedeemed = root.get("newly_redeemed");
-                if (newlyRedeemed != null && newlyRedeemed.isArray()) {
-                    for (JsonNode item : newlyRedeemed) {
-                        mergedNewlyRedeemed.add(item);
-                    }
-                }
+                appendArrayItems(root, "newly_redeemed", mergedNewlyRedeemed);
+                appendArrayItems(root, "already_redeemed", mergedAlreadyRedeemed);
+                appendArrayItems(root, "expired", mergedExpired);
 
                 JsonNode masterOfferFiles = root.get("master_offer_files");
                 if (masterOfferFiles != null && masterOfferFiles.isObject()) {
@@ -166,6 +165,8 @@ public class TcbCouponRedeemService {
                     ? statusCodes.iterator().next()
                     : String.join(",", statusCodes));
             merged.set("newly_redeemed", mergedNewlyRedeemed);
+            merged.set("already_redeemed", mergedAlreadyRedeemed);
+            merged.set("expired", mergedExpired);
             merged.put("total_gs1s_processed", totalProcessed);
             merged.put("message", messages.size() == 1
                     ? messages.iterator().next()
@@ -201,6 +202,21 @@ public class TcbCouponRedeemService {
 
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to merge TCB redeem responses.", exception);
+        }
+    }
+
+    private static void appendArrayItems(
+            JsonNode source,
+            String fieldName,
+            ArrayNode destination) {
+
+        JsonNode items = source.get(fieldName);
+        if (items == null || !items.isArray()) {
+            return;
+        }
+
+        for (JsonNode item : items) {
+            destination.add(item);
         }
     }
 

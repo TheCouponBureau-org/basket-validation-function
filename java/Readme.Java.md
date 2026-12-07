@@ -154,6 +154,15 @@ Redemption response values:
 - `NO_REDEMPTION`: none of the submitted coupons were redeemed.
 - `INVALID_AUTH`: the access key or access token is missing or was rejected.
 
+Normal redemption responses always include these arrays:
+
+- `newly_redeemed`: coupons redeemed by the current request.
+- `already_redeemed`: coupons that had already been redeemed.
+- `expired`: coupons rejected because they are expired.
+
+When redemption uses multiple batches, the SDK combines all three arrays in
+batch-response order.
+
 ### Redemption retries and idempotency
 
 Final redemption retries network failures, HTTP `408`, HTTP `429`, and HTTP
