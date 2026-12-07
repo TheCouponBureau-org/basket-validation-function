@@ -115,7 +115,7 @@ public class TcbCouponRedeemServiceTest {
             JSONObject error = new JSONObject(response);
             assertEquals(1, requestCount.get());
             assertEquals("error", error.getString("status"));
-            assertEquals("invalid_auth", error.getString("status_code"));
+            assertEquals("INVALID_AUTH", error.getString("status_code"));
             assertEquals("Forbidden", error.getString("message"));
         } finally {
             server.stop(0);
@@ -139,7 +139,7 @@ public class TcbCouponRedeemServiceTest {
 
             assertEquals(1, requestCount.get());
             assertEquals("error", error.getString("status"));
-            assertEquals("invalid_auth", error.getString("status_code"));
+            assertEquals("INVALID_AUTH", error.getString("status_code"));
         } finally {
             server.stop(0);
         }

@@ -141,13 +141,25 @@ Check the redemption response, including `status`, `status_code`, and
 `newly_redeemed`, before treating all coupons as redeemed. Handle partial
 redemption or API failures in your checkout reconciliation flow.
 
+Redemption response values:
+
+| Field | Values |
+|---|---|
+| `status` | `success`, `error` |
+| `status_code` | `FULL_REDEMPTION`, `PARTIAL_REDEMPTION`, `NO_REDEMPTION`, `INVALID_AUTH` |
+
+- `FULL_REDEMPTION`: all submitted coupons were redeemed.
+- `PARTIAL_REDEMPTION`: only some submitted coupons were redeemed; use `newly_redeemed` as the confirmed set.
+- `NO_REDEMPTION`: none of the submitted coupons were redeemed.
+- `INVALID_AUTH`: the access key or access token was rejected.
+
 An invalid access key or access token returns immediately without retrying:
 
 ```json
 {
   "status": "error",
   "message": "Forbidden",
-  "status_code": "invalid_auth"
+  "status_code": "INVALID_AUTH"
 }
 ```
 

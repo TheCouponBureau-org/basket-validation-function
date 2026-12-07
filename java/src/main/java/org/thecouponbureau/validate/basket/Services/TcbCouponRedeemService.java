@@ -93,7 +93,7 @@ public class TcbCouponRedeemService {
             for (String chunkResponse : chunkResponses) {
                 JsonNode root = MAPPER.readTree(chunkResponse);
 
-                if ("invalid_auth".equals(root.path("status_code").asText())) {
+                if ("INVALID_AUTH".equals(root.path("status_code").asText())) {
                     return MAPPER.writeValueAsString(root);
                 }
 
@@ -273,7 +273,7 @@ public class TcbCouponRedeemService {
         if (!response.hasNonNull("message") && exception.getStatusCode() == 403) {
             response.put("message", "Forbidden");
         }
-        response.put("status_code", "invalid_auth");
+        response.put("status_code", "INVALID_AUTH");
 
         return response.toString();
     }

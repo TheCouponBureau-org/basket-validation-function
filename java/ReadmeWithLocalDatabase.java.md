@@ -747,6 +747,16 @@ String redeemResponseJson =
 Final redemption omits `pre_process`. Accelerator redemption includes
 `retailer_email_domain` in every batch.
 
+Redemption returns `status` as `success` or `error`. The supported
+`status_code` values are:
+
+| `status_code` | Meaning |
+|---|---|
+| `FULL_REDEMPTION` | All submitted coupons were redeemed. |
+| `PARTIAL_REDEMPTION` | Only some coupons were redeemed; use `newly_redeemed` as the confirmed set. |
+| `NO_REDEMPTION` | No submitted coupons were redeemed. |
+| `INVALID_AUTH` | The access key or access token was rejected. |
+
 Response:
 
 ```json
