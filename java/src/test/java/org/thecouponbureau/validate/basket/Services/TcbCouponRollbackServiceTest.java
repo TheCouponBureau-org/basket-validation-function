@@ -1,0 +1,155 @@
+package org.thecouponbureau.validate.basket.Services;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import com.sun.net.httpserver.HttpServer;
+
+import org.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+public class TcbCouponRollbackServiceTest {
+
+    private static final String GS1 = "8112007654320000019777852744776501";
+
+    @Test
+    void alreadyRolledBackReturnsIdempotentSuccessWithoutRetry() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createServer(
+                400,
+                "{\"status\":\"error\","
+                        + "\"status_code\":\"ALREADY_ROLLED_BACK\","
+                        + "\"execution_id\":\"exec-1\","
+                        + "\"message\":\"Coupon already rolled back\"}",
+                requestCount);
+
+        try {
+            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "token", List.of(GS1));
+            JSONObject response = new JSONObject(responses.get(GS1));
+
+            assertEquals(1, requestCount.get());
+            assertEquals("success", response.getString("status"));
+            assertEquals("ROLLBACK_SUCCESS", response.getString("status_code"));
+            assertEquals("Successfully rolled back", response.getString("message"));
+            assertEquals(GS1, response.getString("gs1"));
+            assertFalse(response.has("execution_id"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void missingDataStringReturnsIdempotentSuccessWithoutRetry() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createServer(
+                400,
+                "{\"status\":\"error\",\"message\":\"Data string not found\"}",
+                requestCount);
+
+        try {
+            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "token", List.of(GS1));
+            JSONObject response = new JSONObject(responses.get(GS1));
+
+            assertEquals(1, requestCount.get());
+            assertEquals("ROLLBACK_SUCCESS", response.getString("status_code"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void unrelatedBadRequestStillFailsWithoutRetry() throws IOException {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createServer(
+                400,
+                "{\"status\":\"error\",\"message\":\"Malformed GS1\"}",
+                requestCount);
+
+        try {
+            assertThrows(
+                    CompletionException.class,
+                    () -> TcbCouponRollbackService.rollbackCoupons(
+                            baseUrl(server), "key", "token", List.of(GS1)));
+            assertEquals(1, requestCount.get());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void forbiddenResponseReturnsInvalidAuthWithoutRetry() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createServer(
+                403,
+                "{\"status\":\"error\",\"message\":\"Forbidden\"}",
+                requestCount);
+
+        try {
+            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "invalid-key", "invalid-token", List.of(GS1));
+            JSONObject response = new JSONObject(responses.get(GS1));
+
+            assertEquals(1, requestCount.get());
+            assertEquals("error", response.getString("status"));
+            assertEquals("INVALID_AUTH", response.getString("status_code"));
+            assertEquals("Forbidden", response.getString("message"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void missingAccessKeyReturnsInvalidAuthWithoutHttpRequest() throws Exception {
+        Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
+                "https://example.invalid", null, "token", List.of(GS1));
+        JSONObject response = new JSONObject(responses.get(GS1));
+
+        assertEquals("error", response.getString("status"));
+        assertEquals("INVALID_AUTH", response.getString("status_code"));
+        assertEquals("Missing x-api-key.", response.getString("message"));
+    }
+
+    @Test
+    void missingAccessTokenReturnsInvalidAuthWithoutHttpRequest() throws Exception {
+        Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
+                "https://example.invalid", "key", " ", List.of(GS1));
+        JSONObject response = new JSONObject(responses.get(GS1));
+
+        assertEquals("error", response.getString("status"));
+        assertEquals("INVALID_AUTH", response.getString("status_code"));
+        assertEquals("Missing x-access-token.", response.getString("message"));
+    }
+
+    private static HttpServer createServer(
+            int statusCode,
+            String responseBody,
+            AtomicInteger requestCount)
+            throws IOException {
+        byte[] responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/retailer/rollback/" + GS1, exchange -> {
+            requestCount.incrementAndGet();
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(statusCode, responseBytes.length);
+            exchange.getResponseBody().write(responseBytes);
+            exchange.close();
+        });
+        server.start();
+        return server;
+    }
+
+    private static String baseUrl(HttpServer server) {
+        return "http://127.0.0.1:" + server.getAddress().getPort();
+    }
+}

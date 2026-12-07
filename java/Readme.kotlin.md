@@ -193,6 +193,32 @@ val rollbackResponses = TcbCouponRollbackService.rollbackCoupons(
 
 Check each rollback response. Do not call rollback during successful checkout.
 
+Rollback is idempotent from the SDK caller's perspective. If TCB reports that
+the coupon was already rolled back or its data string was not found, the SDK
+returns that GS1 as a successful rollback:
+
+```json
+{
+  "status": "success",
+  "gs1": "8112007654320000019777852744776501",
+  "status_code": "ROLLBACK_SUCCESS",
+  "message": "Successfully rolled back"
+}
+```
+
+Other rollback errors continue to fail normally.
+
+A missing or rejected access key or access token returns `INVALID_AUTH` for
+each GS1 without retrying:
+
+```json
+{
+  "status": "error",
+  "message": "Forbidden",
+  "status_code": "INVALID_AUTH"
+}
+```
+
 **60-minute rollback window:** Rollback is allowed within 60 minutes of the coupon redemption time. After 60 minutes, rollback is not allowed.
 
 ## Retailer or accelerator mode
