@@ -152,9 +152,25 @@ Redemption response values:
 - `FULL_REDEMPTION`: all submitted coupons were redeemed.
 - `PARTIAL_REDEMPTION`: only some submitted coupons were redeemed; use `newly_redeemed` as the confirmed set.
 - `NO_REDEMPTION`: none of the submitted coupons were redeemed.
-- `INVALID_AUTH`: the access key or access token was rejected.
+- `INVALID_AUTH`: the access key or access token is missing or was rejected.
 
-An invalid access key or access token returns immediately without retrying:
+### Redemption retries and idempotency
+
+Final redemption retries network failures, HTTP `408`, HTTP `429`, and HTTP
+`5xx` responses using this schedule:
+
+- Initial request
+- Retry after `50 ms`
+- Retry after `100 ms`
+- Retry after `200 ms`
+
+The SDK generates one `client_txn_id` for each redemption batch and reuses the
+same value for every retry of that batch. This allows TCB to process retried
+final-redemption requests idempotently. Other HTTP `4xx` responses, including
+authentication failures, are not retried.
+
+A missing or invalid access key or access token returns immediately without
+retrying or making additional API calls:
 
 ```json
 {

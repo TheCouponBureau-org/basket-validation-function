@@ -755,7 +755,19 @@ Redemption returns `status` as `success` or `error`. The supported
 | `FULL_REDEMPTION` | All submitted coupons were redeemed. |
 | `PARTIAL_REDEMPTION` | Only some coupons were redeemed; use `newly_redeemed` as the confirmed set. |
 | `NO_REDEMPTION` | No submitted coupons were redeemed. |
-| `INVALID_AUTH` | The access key or access token was rejected. |
+| `INVALID_AUTH` | The access key or access token is missing or was rejected. |
+
+Final redemption retries network failures, HTTP `408`, HTTP `429`, and HTTP
+`5xx` responses as follows:
+
+- Initial request
+- Retry after `50 ms`
+- Retry after `100 ms`
+- Retry after `200 ms`
+
+The SDK generates one `client_txn_id` per redemption batch and reuses it for
+every retry of that batch, allowing TCB to process final redemption
+idempotently. Other HTTP `4xx` responses are not retried.
 
 Response:
 

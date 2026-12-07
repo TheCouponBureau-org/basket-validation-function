@@ -38,7 +38,15 @@ public class TcbCouponRedeemService {
             String mode,
             String retailerEmailDomain) {
 
-        validateInputs(baseUrl, accessKey, accessToken, gs1s);
+        validateRequestInputs(baseUrl, gs1s);
+
+        if (isBlank(accessKey)) {
+            return invalidAuthResponse("Missing x-api-key.");
+        }
+        if (isBlank(accessToken)) {
+            return invalidAuthResponse("Missing x-access-token.");
+        }
+
         String requestMode = TcbMode.normalize(mode);
         String emailDomain = TcbMode.retailerEmailDomain(requestMode, retailerEmailDomain);
 
@@ -278,6 +286,14 @@ public class TcbCouponRedeemService {
         return response.toString();
     }
 
+    private static String invalidAuthResponse(String message) {
+        ObjectNode response = MAPPER.createObjectNode();
+        response.put("status", "error");
+        response.put("message", message);
+        response.put("status_code", "INVALID_AUTH");
+        return response.toString();
+    }
+
     private static ObjectNode parseErrorResponse(String responseBody) throws IOException {
         if (responseBody == null || responseBody.isBlank()) {
             return MAPPER.createObjectNode();
@@ -293,15 +309,12 @@ public class TcbCouponRedeemService {
         return response;
     }
 
-    private static void validateInputs(
+    private static void validateRequestInputs(
             String baseUrl,
-            String accessKey,
-            String accessToken,
             List<String> gs1s) {
 
-        if (isBlank(baseUrl) || isBlank(accessKey) || isBlank(accessToken)) {
-            throw new IllegalArgumentException(
-                    "TCB redeem requires baseUrl, accessKey, and accessToken.");
+        if (isBlank(baseUrl)) {
+            throw new IllegalArgumentException("TCB redeem requires baseUrl.");
         }
 
         if (gs1s == null || gs1s.isEmpty()) {

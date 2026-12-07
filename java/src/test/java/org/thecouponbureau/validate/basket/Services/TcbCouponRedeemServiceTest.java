@@ -145,6 +145,32 @@ public class TcbCouponRedeemServiceTest {
         }
     }
 
+    @Test
+    void missingAccessKeyReturnsInvalidAuthWithoutHttpRequest() throws Exception {
+        JSONObject error = new JSONObject(TcbCouponRedeemService.redeemCoupons(
+                "https://example.invalid",
+                null,
+                "token",
+                List.of("8112007654320000019777529134616546")));
+
+        assertEquals("error", error.getString("status"));
+        assertEquals("INVALID_AUTH", error.getString("status_code"));
+        assertEquals("Missing x-api-key.", error.getString("message"));
+    }
+
+    @Test
+    void missingAccessTokenReturnsInvalidAuthWithoutHttpRequest() throws Exception {
+        JSONObject error = new JSONObject(TcbCouponRedeemService.redeemCoupons(
+                "https://example.invalid",
+                "key",
+                " ",
+                List.of("8112007654320000019777529134616546")));
+
+        assertEquals("error", error.getString("status"));
+        assertEquals("INVALID_AUTH", error.getString("status_code"));
+        assertEquals("Missing x-access-token.", error.getString("message"));
+    }
+
     private static HttpServer createErrorServer(
             int statusCode,
             String responseBody,
