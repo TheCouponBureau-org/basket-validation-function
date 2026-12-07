@@ -17,9 +17,10 @@ public class TcbApiService {
     /**
      * Executes a TCB HTTP request with shared retry handling.
      *
-     * <p>The SDK retries up to three times after the initial attempt using
-     * backoffs of 50ms, 100ms, and 200ms. This keeps token fetch, coupon
-     * resolution, redeem, and rollback behavior consistent in one place.
+     * <p>The SDK retries network failures, HTTP 408, HTTP 429, and HTTP 5xx
+     * responses up to three times after the initial attempt. Retry backoffs are
+     * 50ms, 100ms, and 200ms. Other HTTP 4xx responses fail immediately because
+     * repeating the same request cannot normally correct the client error.
      */
     public static HttpResponse<String> sendWithRetry(
             HttpRequest request,
@@ -39,9 +40,19 @@ public class TcbApiService {
                 }
 
                 lastStatusCode = response.statusCode();
+                lastException = null;
+
+                if (!isRetryableStatusCode(lastStatusCode)) {
+                    throw httpFailure(
+                            operationName,
+                            lastStatusCode,
+                            response.body(),
+                            false);
+                }
 
             } catch (IOException exception) {
                 lastException = exception;
+                lastStatusCode = -1;
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException(
@@ -59,10 +70,7 @@ public class TcbApiService {
                     lastException);
         }
 
-        throw new IllegalStateException(
-                "TCB API call failed for " + operationName
-                        + " after retries with HTTP "
-                        + lastStatusCode);
+        throw httpFailure(operationName, lastStatusCode, null, true);
     }
 
     public static HttpRequest buildPostJsonRequest(
@@ -104,6 +112,55 @@ public class TcbApiService {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(
                     "Interrupted during retry backoff for " + operationName + ".", exception);
+        }
+    }
+
+    static boolean isRetryableStatusCode(int statusCode) {
+        return statusCode == 408
+                || statusCode == 429
+                || (statusCode >= 500 && statusCode <= 599);
+    }
+
+    private static TcbApiException httpFailure(
+            String operationName,
+            int statusCode,
+            String responseBody,
+            boolean retriesExhausted) {
+
+        String retryDescription = retriesExhausted
+                ? " after retries"
+                : " without retry";
+
+        return new TcbApiException(
+                "TCB API call failed for " + operationName
+                        + retryDescription
+                        + " with HTTP " + statusCode,
+                statusCode,
+                responseBody);
+    }
+
+    /**
+     * Preserves a non-success TCB HTTP response for operation-specific handling.
+     */
+    public static class TcbApiException extends IllegalStateException {
+        private final int statusCode;
+        private final String responseBody;
+
+        private TcbApiException(
+                String message,
+                int statusCode,
+                String responseBody) {
+            super(message);
+            this.statusCode = statusCode;
+            this.responseBody = responseBody;
+        }
+
+        public int getStatusCode() {
+            return statusCode;
+        }
+
+        public String getResponseBody() {
+            return responseBody;
         }
     }
 }

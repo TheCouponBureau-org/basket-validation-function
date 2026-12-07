@@ -142,6 +142,16 @@ Check the redemption response, including `status`, `status_code`, and
 `newly_redeemed`, before treating all coupons as redeemed. Handle partial
 redemption or API failures in your checkout reconciliation flow.
 
+An invalid access key or access token returns immediately without retrying:
+
+```json
+{
+  "status": "error",
+  "message": "Forbidden",
+  "status_code": "invalid_auth"
+}
+```
+
 ## 4. Roll back only when a redeemed transaction is voided
 
 Run this separately in the void/cancellation handler, using the coupon codes

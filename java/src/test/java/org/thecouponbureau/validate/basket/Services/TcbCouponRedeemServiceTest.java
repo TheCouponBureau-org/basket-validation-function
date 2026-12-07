@@ -1,7 +1,13 @@
 package org.thecouponbureau.validate.basket.Services;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import com.sun.net.httpserver.HttpServer;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -89,5 +95,75 @@ public class TcbCouponRedeemServiceTest {
         assertEquals(2, executionIds.length());
         assertEquals("exec-1", executionIds.getString(0));
         assertEquals("exec-2", executionIds.getString(1));
+    }
+
+    @Test
+    void forbiddenResponseReturnsInvalidAuthWithoutRetry() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createErrorServer(
+                403,
+                "{\"status\":\"error\",\"message\":\"Forbidden\"}",
+                requestCount);
+
+        try {
+            String response = TcbCouponRedeemService.redeemCoupons(
+                    baseUrl(server),
+                    "invalid-key",
+                    "invalid-token",
+                    List.of("8112007654320000019777529134616546"));
+
+            JSONObject error = new JSONObject(response);
+            assertEquals(1, requestCount.get());
+            assertEquals("error", error.getString("status"));
+            assertEquals("invalid_auth", error.getString("status_code"));
+            assertEquals("Forbidden", error.getString("message"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void forbiddenMessageIsInvalidAuthForAnotherClientError() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createErrorServer(
+                401,
+                "{\"message\":\"Forbidden\"}",
+                requestCount);
+
+        try {
+            JSONObject error = new JSONObject(TcbCouponRedeemService.redeemCoupons(
+                    baseUrl(server),
+                    "invalid-key",
+                    "invalid-token",
+                    List.of("8112007654320000019777529134616546")));
+
+            assertEquals(1, requestCount.get());
+            assertEquals("error", error.getString("status"));
+            assertEquals("invalid_auth", error.getString("status_code"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static HttpServer createErrorServer(
+            int statusCode,
+            String responseBody,
+            AtomicInteger requestCount) throws IOException {
+
+        byte[] responseBytes = responseBody.getBytes(StandardCharsets.UTF_8);
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/retailer/redeem", exchange -> {
+            requestCount.incrementAndGet();
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(statusCode, responseBytes.length);
+            exchange.getResponseBody().write(responseBytes);
+            exchange.close();
+        });
+        server.start();
+        return server;
+    }
+
+    private static String baseUrl(HttpServer server) {
+        return "http://127.0.0.1:" + server.getAddress().getPort();
     }
 }

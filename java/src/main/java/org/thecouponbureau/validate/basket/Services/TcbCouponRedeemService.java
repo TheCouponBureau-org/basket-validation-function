@@ -93,6 +93,10 @@ public class TcbCouponRedeemService {
             for (String chunkResponse : chunkResponses) {
                 JsonNode root = MAPPER.readTree(chunkResponse);
 
+                if ("invalid_auth".equals(root.path("status_code").asText())) {
+                    return MAPPER.writeValueAsString(root);
+                }
+
                 if (root.hasNonNull("status") && !"success".equals(root.get("status").asText())) {
                     status = root.get("status").asText();
                 }
@@ -221,6 +225,8 @@ public class TcbCouponRedeemService {
 
                         return response.body();
 
+                    } catch (TcbApiService.TcbApiException exception) {
+                        return invalidAuthResponse(exception);
                     } catch (IOException exception) {
                         throw new IllegalStateException(
                                 "Unable to redeem coupons through TCB " + mode + "/redeem.",
@@ -233,6 +239,58 @@ public class TcbCouponRedeemService {
                                     "Unable to redeem coupon chunk through TCB " + mode + "/redeem.",
                                     exception));
                 });
+    }
+
+    private static String invalidAuthResponse(TcbApiService.TcbApiException exception) {
+        ObjectNode response;
+
+        try {
+            response = parseErrorResponse(exception.getResponseBody());
+        } catch (IOException parseException) {
+            if (exception.getStatusCode() != 403) {
+                throw new IllegalStateException(
+                        "Unable to parse TCB authentication error response.",
+                        parseException);
+            }
+
+            response = MAPPER.createObjectNode();
+            if (exception.getResponseBody() != null
+                    && !exception.getResponseBody().isBlank()) {
+                response.put("message", exception.getResponseBody());
+            }
+        }
+
+        String message = response.path("message").asText("");
+
+        if (exception.getStatusCode() != 403
+                && !"forbidden".equalsIgnoreCase(message.trim())) {
+            throw exception;
+        }
+
+        if (!response.hasNonNull("status")) {
+            response.put("status", "error");
+        }
+        if (!response.hasNonNull("message") && exception.getStatusCode() == 403) {
+            response.put("message", "Forbidden");
+        }
+        response.put("status_code", "invalid_auth");
+
+        return response.toString();
+    }
+
+    private static ObjectNode parseErrorResponse(String responseBody) throws IOException {
+        if (responseBody == null || responseBody.isBlank()) {
+            return MAPPER.createObjectNode();
+        }
+
+        JsonNode parsed = MAPPER.readTree(responseBody);
+        if (parsed != null && parsed.isObject()) {
+            return (ObjectNode) parsed;
+        }
+
+        ObjectNode response = MAPPER.createObjectNode();
+        response.put("message", responseBody);
+        return response;
     }
 
     private static void validateInputs(
