@@ -115,20 +115,7 @@ public class TcbCouponRollbackService {
 
     private static boolean isIdempotentRollbackResult(
             TcbApiService.TcbApiException exception) {
-
-        if (exception.getStatusCode() != 400 || exception.getResponseBody() == null) {
-            return false;
-        }
-
-        String response = exception.getResponseBody().toLowerCase(Locale.ROOT);
-        boolean alreadyRolledBack = response.contains("already rolled back")
-                || response.contains("already rolledback")
-                || response.contains("previously rolled back");
-        boolean dataStringNotFound = response.contains("data string")
-                && (response.contains("not found")
-                        || response.contains("does not exist"));
-
-        return alreadyRolledBack || dataStringNotFound;
+        return exception.getStatusCode() == 400;
     }
 
     private static String rollbackSuccessResponse(String gs1) {

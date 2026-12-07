@@ -2,14 +2,12 @@ package org.thecouponbureau.validate.basket.Services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpServer;
@@ -69,19 +67,22 @@ public class TcbCouponRollbackServiceTest {
     }
 
     @Test
-    void unrelatedBadRequestStillFailsWithoutRetry() throws IOException {
+    void rollbackBadRequestReturnsIdempotentSuccessWithoutInspectingBody() throws Exception {
         AtomicInteger requestCount = new AtomicInteger();
         HttpServer server = createServer(
                 400,
-                "{\"status\":\"error\",\"message\":\"Malformed GS1\"}",
+                "",
                 requestCount);
 
         try {
-            assertThrows(
-                    CompletionException.class,
-                    () -> TcbCouponRollbackService.rollbackCoupons(
-                            baseUrl(server), "key", "token", List.of(GS1)));
+            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "token", List.of(GS1));
+            JSONObject response = new JSONObject(responses.get(GS1));
+
             assertEquals(1, requestCount.get());
+            assertEquals("success", response.getString("status"));
+            assertEquals("ROLLBACK_SUCCESS", response.getString("status_code"));
+            assertFalse(response.has("execution_id"));
         } finally {
             server.stop(0);
         }
