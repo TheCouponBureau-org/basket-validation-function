@@ -71,13 +71,13 @@ This generates:
 
 ```
 target/
-├── basket-validator-1.0-SNAPSHOT.jar
+├── basket-validator-1.0.0.jar
 ```
 
 The library JAR for use as a dependency is:
 
 ```
-basket-validator-1.0-SNAPSHOT.jar
+basket-validator-1.0.0.jar
 ```
 
 ---
@@ -258,7 +258,7 @@ target/
 │       ├── index.html
 │       ├── jacoco.xml
 │       └── jacoco.csv
-└── basket-validator-1.0-SNAPSHOT-all.jar
+└── basket-validator-1.0.0-all.jar
 ```
 
 ---
@@ -300,13 +300,13 @@ mvn clean test -Dtags=validateBasket
 Use the executable shaded jar:
 
 ```bash
-java -jar target/basket-validator-1.0-SNAPSHOT-all.jar
+java -jar target/basket-validator-1.0.0-all.jar
 ```
 
 Do not run:
 
 ```bash
-java -jar target/basket-validator-1.0-SNAPSHOT.jar
+java -jar target/basket-validator-1.0.0.jar
 ```
 
 ---

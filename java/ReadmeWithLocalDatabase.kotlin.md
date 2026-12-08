@@ -30,7 +30,7 @@ From the `java/` folder:
 Use the JAR for integration:
 
 ```bash
-target/basket-validator-1.0-SNAPSHOT.jar
+target/basket-validator-1.0.0.jar
 ```
 
 ## 2. Add the JAR to your project
@@ -38,7 +38,7 @@ target/basket-validator-1.0-SNAPSHOT.jar
 Copy the JAR into your application, for example:
 
 ```bash
-your-kotlin-project/lib/basket-validator-1.0-SNAPSHOT.jar
+your-kotlin-project/lib/basket-validator-1.0.0.jar
 ```
 
 Add the JAR and its runtime dependencies from [pom.xml](pom.xml) to your Kotlin project classpath. The build produces a standard JAR, not a bundled dependency JAR. Use JDK 17 or newer; the Redis examples also require Jedis.

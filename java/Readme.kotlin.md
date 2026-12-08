@@ -14,9 +14,19 @@ Use JDK 17+ and Maven. From `java/`, run:
 ./build-jar.sh
 ```
 
-Add `target/basket-validator-1.0-SNAPSHOT.jar` to your application's classpath,
+Add `target/basket-validator-1.0.0.jar` to your application's classpath,
 along with its runtime dependencies from [pom.xml](pom.xml). This is a standard
 JAR; dependencies are not bundled. Kotlin uses the same Java SDK.
+
+The current SDK version can be logged at runtime:
+
+```kotlin
+val sdkVersion = org.thecouponbureau.validate.basket.BasketValidationSdk.getVersion()
+println("Basket Validation SDK $sdkVersion")
+```
+
+Release history is available in [CHANGELOG.md](CHANGELOG.md), and the version
+bump process is documented in [VERSIONING.md](VERSIONING.md).
 
 ## 2. Validate a basket
 
