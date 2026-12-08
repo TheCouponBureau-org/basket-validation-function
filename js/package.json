@@ -8,7 +8,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test"
+    "check:version": "node scripts/check-version-alignment.js",
+    "test": "node --test && npm run check:version"
   },
   "files": [
     "basket_validation.js",
@@ -16,9 +17,11 @@
     "index.js",
     "lib",
     "services",
+    "CHANGELOG.md",
     "README.md",
     "Readme.JavaScript.md",
-    "ReadmeWithLocalDatabase.JavaScript.md"
+    "ReadmeWithLocalDatabase.JavaScript.md",
+    "VERSIONING.md"
   ],
   "license": "UNLICENSED"
 }

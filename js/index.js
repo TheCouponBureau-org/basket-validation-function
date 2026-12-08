@@ -6,6 +6,7 @@ const { redeemCoupons } = require("./services/coupon-redeem-service");
 const { rollbackCoupons } = require("./services/coupon-rollback-service");
 const { parseScannedGs1s } = require("./services/scanned-gs1-service");
 const { syncMasterOfferFiles } = require("./services/mof-sync-service");
+const { getVersion } = require("./lib/sdk-version");
 const {
     fetchAccessToken,
     fetchAccessTokenResponse,
@@ -14,6 +15,7 @@ const {
 module.exports = {
     fetchAccessToken,
     fetchAccessTokenResponse,
+    getVersion,
     localBasketValidation,
     parseScannedGs1s,
     redeemCoupons,

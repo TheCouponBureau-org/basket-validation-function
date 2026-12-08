@@ -12,6 +12,10 @@ test.afterEach(() => {
     global.fetch = originalFetch;
 });
 
+test("exposes the package version", () => {
+    assert.equal(sdk.getVersion(), "1.0.0");
+});
+
 test("local validation applies coupons in caller order", () => {
     const output = sdk.localBasketValidation({
         basket: [basketItem(2)],

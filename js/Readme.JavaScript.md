@@ -26,11 +26,17 @@ Import the SDK functions used during checkout:
 ```javascript
 const {
     fetchAccessToken,
+    getVersion,
     redeemCoupons,
     rollbackCoupons,
     validateBasketHelper,
 } = require("@thecouponbureau/basket-validator");
+
+console.log(`Basket Validation SDK ${getVersion()}`);
 ```
+
+Release history is available in [CHANGELOG.md](CHANGELOG.md), and the version
+bump process is documented in [VERSIONING.md](VERSIONING.md).
 
 ## 2. Validate a basket
 

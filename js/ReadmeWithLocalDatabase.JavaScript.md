@@ -15,6 +15,16 @@ npm pack
 npm install ./lib/thecouponbureau-basket-validator-1.0.0.tgz redis
 ```
 
+The package version can be logged with:
+
+```javascript
+const { getVersion } = require("@thecouponbureau/basket-validator");
+console.log(`Basket Validation SDK ${getVersion()}`);
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for release history and
+[VERSIONING.md](VERSIONING.md) for the version bump process.
+
 > **Optional Redis setup**
 >
 > - macOS: `brew install redis && brew services start redis`
