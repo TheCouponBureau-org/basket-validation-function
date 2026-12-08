@@ -5,10 +5,14 @@ const { normalizeMode } = require("../lib/tcb-mode");
 const { isBlank, normalizeBaseUrl, requireTcbCredentials } = require("../lib/validation");
 
 async function rollbackCoupons(baseUrl, accessKey, accessToken, gs1s, mode) {
-    requireTcbCredentials(baseUrl, accessKey, accessToken, "TCB rollback");
     if (!Array.isArray(gs1s) || gs1s.length === 0) {
-        throw new TypeError("At least one gs1 is required for coupon rollback.");
+        return {
+            status: "error",
+            message: "missing gs1",
+            status_code: "MISSING_COUPON",
+        };
     }
+    requireTcbCredentials(baseUrl, accessKey, accessToken, "TCB rollback");
 
     const requestMode = normalizeMode(mode);
     const entries = await Promise.all(

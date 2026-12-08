@@ -21,4 +21,4 @@ if (packageMetadata.version !== javaVersion) {
     );
 }
 
-process.stdout.write(`SDK versions aligned at ${packageMetadata.version}\n`);
+process.stderr.write(`SDK versions aligned at ${packageMetadata.version}\n`);

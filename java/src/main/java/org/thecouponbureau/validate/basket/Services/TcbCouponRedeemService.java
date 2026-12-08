@@ -38,7 +38,11 @@ public class TcbCouponRedeemService {
             String mode,
             String retailerEmailDomain) {
 
-        validateRequestInputs(baseUrl, gs1s);
+        if (gs1s == null || gs1s.isEmpty()) {
+            return missingCouponResponse();
+        }
+
+        validateRequestInputs(baseUrl);
 
         if (isBlank(accessKey)) {
             return invalidAuthResponse("Missing x-api-key.");
@@ -281,6 +285,14 @@ public class TcbCouponRedeemService {
         return response.toString();
     }
 
+    private static String missingCouponResponse() {
+        ObjectNode response = MAPPER.createObjectNode();
+        response.put("status", "error");
+        response.put("message", "missing gs1");
+        response.put("status_code", "MISSING_COUPON");
+        return response.toString();
+    }
+
     private static String extractErrorMessage(String responseBody) {
         if (responseBody == null || responseBody.isBlank()) {
             return "Authentication failed.";
@@ -297,16 +309,10 @@ public class TcbCouponRedeemService {
         return responseBody;
     }
 
-    private static void validateRequestInputs(
-            String baseUrl,
-            List<String> gs1s) {
+    private static void validateRequestInputs(String baseUrl) {
 
         if (isBlank(baseUrl)) {
             throw new IllegalArgumentException("TCB redeem requires baseUrl.");
-        }
-
-        if (gs1s == null || gs1s.isEmpty()) {
-            throw new IllegalArgumentException("At least one gs1 is required for coupon redemption.");
         }
     }
 

@@ -9,7 +9,8 @@
   },
   "scripts": {
     "check:version": "node scripts/check-version-alignment.js",
-    "test": "node --test && npm run check:version"
+    "test": "node --test && npm run check:version",
+    "prepack": "npm run check:version"
   },
   "files": [
     "basket_validation.js",

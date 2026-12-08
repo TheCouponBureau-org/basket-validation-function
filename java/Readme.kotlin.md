@@ -156,12 +156,13 @@ Redemption response values:
 | Field | Values |
 |---|---|
 | `status` | `success`, `error` |
-| `status_code` | `FULL_REDEMPTION`, `PARTIAL_REDEMPTION`, `NO_REDEMPTION`, `INVALID_AUTH` |
+| `status_code` | `FULL_REDEMPTION`, `PARTIAL_REDEMPTION`, `NO_REDEMPTION`, `INVALID_AUTH`, `MISSING_COUPON` |
 
 - `FULL_REDEMPTION`: all submitted coupons were redeemed.
 - `PARTIAL_REDEMPTION`: only some submitted coupons were redeemed; use `newly_redeemed` as the confirmed set.
 - `NO_REDEMPTION`: none of the submitted coupons were redeemed.
 - `INVALID_AUTH`: the access key or access token is missing, invalid, or expired.
+- `MISSING_COUPON`: no GS1 values were provided for redemption or rollback.
 
 Normal redemption responses always include these arrays:
 
@@ -200,6 +201,17 @@ retrying or making additional API calls:
 
 All `INVALID_AUTH` responses use this minimal shape. TCB fields such as `code`,
 `execution_id`, `execution_start_time`, and `execution_time_in_ms` are omitted.
+
+Calling redemption or rollback with a null or empty GS1 list returns immediately
+without making a TCB API call:
+
+```json
+{
+  "status": "error",
+  "message": "missing gs1",
+  "status_code": "MISSING_COUPON"
+}
+```
 
 ## 4. Roll back only when a redeemed transaction is voided
 

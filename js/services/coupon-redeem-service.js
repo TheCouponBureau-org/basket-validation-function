@@ -15,10 +15,10 @@ async function redeemCoupons(
     mode,
     retailerEmailDomain
 ) {
-    requireTcbCredentials(baseUrl, accessKey, accessToken, "TCB redeem");
     if (!Array.isArray(gs1s) || gs1s.length === 0) {
-        throw new TypeError("At least one gs1 is required for coupon redemption.");
+        return missingCouponResponse();
     }
+    requireTcbCredentials(baseUrl, accessKey, accessToken, "TCB redeem");
 
     const requestMode = normalizeMode(mode);
     const emailDomain = resolveRetailerEmailDomain(requestMode, retailerEmailDomain);
@@ -29,6 +29,14 @@ async function redeemCoupons(
     );
 
     return mergeRedeemResponses(responses);
+}
+
+function missingCouponResponse() {
+    return {
+        status: "error",
+        message: "missing gs1",
+        status_code: "MISSING_COUPON",
+    };
 }
 
 async function redeemChunk(baseUrl, accessKey, accessToken, gs1s, mode, retailerEmailDomain) {

@@ -13,7 +13,7 @@ test.afterEach(() => {
 });
 
 test("exposes the package version", () => {
-    assert.equal(sdk.getVersion(), "1.0.0");
+    assert.equal(sdk.getVersion(), require("../package.json").version);
 });
 
 test("local validation applies coupons in caller order", () => {
@@ -188,6 +188,36 @@ test("final redemption chunks in parallel and reuses client transaction ID on re
     assert.equal(largeRequests.length, 2);
     assert.equal(largeRequests[0].client_txn_id, largeRequests[1].client_txn_id);
     assert.equal(response.total_gs1s_processed, 16);
+});
+
+test("redemption returns MISSING_COUPON when no gs1 is provided", async () => {
+    const response = await sdk.redeemCoupons(
+        "https://api.example.test",
+        "key",
+        "token",
+        []
+    );
+
+    assert.deepEqual(response, {
+        status: "error",
+        message: "missing gs1",
+        status_code: "MISSING_COUPON",
+    });
+});
+
+test("rollback returns MISSING_COUPON when no gs1 is provided", async () => {
+    const response = await sdk.rollbackCoupons(
+        "https://api.example.test",
+        "key",
+        "token",
+        []
+    );
+
+    assert.deepEqual(response, {
+        status: "error",
+        message: "missing gs1",
+        status_code: "MISSING_COUPON",
+    });
 });
 
 test("accelerator mode routes validation, parsing, redemption, and rollback correctly", async () => {

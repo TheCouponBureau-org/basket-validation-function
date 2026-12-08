@@ -230,3 +230,15 @@ console.log(JSON.stringify(rollback, null, 2));
 
 Store redemption responses with the transaction and reconcile partial failures
 using `newly_redeemed` rather than assuming every submitted coupon succeeded.
+
+Supported redemption status codes are `FULL_REDEMPTION`, `PARTIAL_REDEMPTION`,
+`NO_REDEMPTION`, `INVALID_AUTH`, and `MISSING_COUPON`. Calling redemption or
+rollback with a null or empty GS1 list returns without making a TCB API call:
+
+```json
+{
+  "status": "error",
+  "message": "missing gs1",
+  "status_code": "MISSING_COUPON"
+}
+```

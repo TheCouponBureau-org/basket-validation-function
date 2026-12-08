@@ -35,7 +35,11 @@ public class TcbCouponRollbackService {
             List<String> gs1s,
             String mode) {
 
-        validateRequestInputs(baseUrl, gs1s);
+        if (gs1s == null || gs1s.isEmpty()) {
+            return missingCouponResponse();
+        }
+
+        validateRequestInputs(baseUrl);
 
         if (isBlank(accessKey)) {
             return invalidAuthResponses(gs1s, "Missing x-api-key.");
@@ -151,6 +155,14 @@ public class TcbCouponRollbackService {
         return response.toString();
     }
 
+    private static Map<String, String> missingCouponResponse() {
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("status", "error");
+        response.put("message", "missing gs1");
+        response.put("status_code", "MISSING_COUPON");
+        return response;
+    }
+
     private static String extractErrorMessage(String responseBody) {
         if (responseBody == null || responseBody.isBlank()) {
             return "Authentication failed.";
@@ -167,16 +179,10 @@ public class TcbCouponRollbackService {
         return responseBody;
     }
 
-    private static void validateRequestInputs(
-            String baseUrl,
-            List<String> gs1s) {
+    private static void validateRequestInputs(String baseUrl) {
 
         if (isBlank(baseUrl)) {
             throw new IllegalArgumentException("TCB rollback requires baseUrl.");
-        }
-
-        if (gs1s == null || gs1s.isEmpty()) {
-            throw new IllegalArgumentException("At least one gs1 is required for coupon rollback.");
         }
     }
 

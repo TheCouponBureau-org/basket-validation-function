@@ -756,10 +756,22 @@ Redemption returns `status` as `success` or `error`. The supported
 | `PARTIAL_REDEMPTION` | Only some coupons were redeemed; use `newly_redeemed` as the confirmed set. |
 | `NO_REDEMPTION` | No submitted coupons were redeemed. |
 | `INVALID_AUTH` | The access key or access token is missing, invalid, or expired. |
+| `MISSING_COUPON` | No GS1 values were provided for redemption or rollback. |
 
 Normal redemption responses contain `newly_redeemed`, `already_redeemed`, and
 `expired` arrays. For batched redemption, the SDK combines each array in
 batch-response order.
+
+Calling redemption or rollback with a null or empty GS1 list returns immediately
+without making a TCB API call:
+
+```json
+{
+  "status": "error",
+  "message": "missing gs1",
+  "status_code": "MISSING_COUPON"
+}
+```
 
 Final redemption retries network failures, HTTP `408`, HTTP `429`, and HTTP
 `5xx` responses as follows:

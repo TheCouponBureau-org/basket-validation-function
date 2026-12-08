@@ -163,6 +163,16 @@ public class TcbCouponRollbackServiceTest {
         assertEquals("Missing x-access-token.", response.getString("message"));
     }
 
+    @Test
+    void missingCouponReturnsStructuredErrorWithoutHttpRequest() throws Exception {
+        Map<String, String> response = TcbCouponRollbackService.rollbackCoupons(
+                "https://example.invalid", "key", "token", List.of());
+
+        assertEquals("error", response.get("status"));
+        assertEquals("missing gs1", response.get("message"));
+        assertEquals("MISSING_COUPON", response.get("status_code"));
+    }
+
     private static HttpServer createServer(
             int statusCode,
             String responseBody,

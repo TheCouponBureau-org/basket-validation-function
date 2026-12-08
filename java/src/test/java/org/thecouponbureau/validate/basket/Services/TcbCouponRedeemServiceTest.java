@@ -236,6 +236,19 @@ public class TcbCouponRedeemServiceTest {
         assertEquals("Missing x-access-token.", error.getString("message"));
     }
 
+    @Test
+    void missingCouponReturnsStructuredErrorWithoutHttpRequest() throws Exception {
+        JSONObject error = new JSONObject(TcbCouponRedeemService.redeemCoupons(
+                "https://example.invalid",
+                "key",
+                "token",
+                List.of()));
+
+        assertEquals("error", error.getString("status"));
+        assertEquals("missing gs1", error.getString("message"));
+        assertEquals("MISSING_COUPON", error.getString("status_code"));
+    }
+
     private static HttpServer createErrorServer(
             int statusCode,
             String responseBody,
