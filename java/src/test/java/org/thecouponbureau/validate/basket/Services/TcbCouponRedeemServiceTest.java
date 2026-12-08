@@ -183,8 +183,11 @@ public class TcbCouponRedeemServiceTest {
         HttpServer server = createErrorServer(
                 400,
                 "{\"status\":\"error\","
-                        + "\"status_code\":\"TOKEN_EXPIRED\","
-                        + "\"message\":\"Access token expired\"}",
+                        + "\"code\":\"UNKNOWN\","
+                        + "\"message\":\"TokenExpiredError\","
+                        + "\"execution_id\":\"exec-1\","
+                        + "\"execution_start_time\":100,"
+                        + "\"execution_time_in_ms\":5}",
                 requestCount);
 
         try {
@@ -197,7 +200,11 @@ public class TcbCouponRedeemServiceTest {
             assertEquals(1, requestCount.get());
             assertEquals("error", error.getString("status"));
             assertEquals("INVALID_AUTH", error.getString("status_code"));
-            assertEquals("Access token expired", error.getString("message"));
+            assertEquals("TokenExpiredError", error.getString("message"));
+            assertFalse(error.has("code"));
+            assertFalse(error.has("execution_id"));
+            assertFalse(error.has("execution_start_time"));
+            assertFalse(error.has("execution_time_in_ms"));
         } finally {
             server.stop(0);
         }

@@ -116,8 +116,11 @@ public class TcbCouponRollbackServiceTest {
         HttpServer server = createServer(
                 400,
                 "{\"status\":\"error\","
-                        + "\"status_code\":\"TOKEN_EXPIRED\","
-                        + "\"message\":\"Access token expired\"}",
+                        + "\"code\":\"UNKNOWN\","
+                        + "\"message\":\"TokenExpiredError\","
+                        + "\"execution_id\":\"exec-1\","
+                        + "\"execution_start_time\":100,"
+                        + "\"execution_time_in_ms\":5}",
                 requestCount);
 
         try {
@@ -128,7 +131,11 @@ public class TcbCouponRollbackServiceTest {
             assertEquals(1, requestCount.get());
             assertEquals("error", response.getString("status"));
             assertEquals("INVALID_AUTH", response.getString("status_code"));
-            assertEquals("Access token expired", response.getString("message"));
+            assertEquals("TokenExpiredError", response.getString("message"));
+            assertFalse(response.has("code"));
+            assertFalse(response.has("execution_id"));
+            assertFalse(response.has("execution_start_time"));
+            assertFalse(response.has("execution_time_in_ms"));
         } finally {
             server.stop(0);
         }

@@ -189,6 +189,9 @@ retrying or making additional API calls:
 }
 ```
 
+All `INVALID_AUTH` responses use this minimal shape. TCB fields such as `code`,
+`execution_id`, `execution_start_time`, and `execution_time_in_ms` are omitted.
+
 ## 4. Roll back only when a redeemed transaction is voided
 
 Run this separately in the void/cancellation handler, using the coupon codes

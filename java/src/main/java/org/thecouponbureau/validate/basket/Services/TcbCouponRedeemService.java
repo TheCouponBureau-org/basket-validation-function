@@ -270,24 +270,7 @@ public class TcbCouponRedeemService {
             throw exception;
         }
 
-        ObjectNode response;
-        try {
-            response = parseErrorResponse(exception.getResponseBody());
-        } catch (IOException parseException) {
-            response = MAPPER.createObjectNode();
-            if (exception.getResponseBody() != null
-                    && !exception.getResponseBody().isBlank()) {
-                response.put("message", exception.getResponseBody());
-            }
-        }
-
-        response.put("status", "error");
-        if (!response.hasNonNull("message")) {
-            response.put("message", "Authentication failed.");
-        }
-        response.put("status_code", "INVALID_AUTH");
-
-        return response.toString();
+        return invalidAuthResponse(extractErrorMessage(exception.getResponseBody()));
     }
 
     private static String invalidAuthResponse(String message) {
@@ -298,19 +281,20 @@ public class TcbCouponRedeemService {
         return response.toString();
     }
 
-    private static ObjectNode parseErrorResponse(String responseBody) throws IOException {
+    private static String extractErrorMessage(String responseBody) {
         if (responseBody == null || responseBody.isBlank()) {
-            return MAPPER.createObjectNode();
+            return "Authentication failed.";
         }
 
-        JsonNode parsed = MAPPER.readTree(responseBody);
-        if (parsed != null && parsed.isObject()) {
-            return (ObjectNode) parsed;
+        try {
+            JsonNode parsed = MAPPER.readTree(responseBody);
+            if (parsed != null && parsed.isObject() && parsed.hasNonNull("message")) {
+                return parsed.get("message").asText();
+            }
+        } catch (IOException ignored) {
         }
 
-        ObjectNode response = MAPPER.createObjectNode();
-        response.put("message", responseBody);
-        return response;
+        return responseBody;
     }
 
     private static void validateRequestInputs(

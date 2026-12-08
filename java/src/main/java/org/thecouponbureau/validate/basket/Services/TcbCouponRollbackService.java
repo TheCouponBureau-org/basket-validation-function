@@ -128,13 +128,7 @@ public class TcbCouponRollbackService {
     }
 
     private static String invalidAuthResponse(TcbApiService.TcbApiException exception) {
-        ObjectNode response = parseErrorResponse(exception.getResponseBody());
-        response.put("status", "error");
-        if (!response.hasNonNull("message")) {
-            response.put("message", "Authentication failed.");
-        }
-        response.put("status_code", "INVALID_AUTH");
-        return response.toString();
+        return invalidAuthResponse(extractErrorMessage(exception.getResponseBody()));
     }
 
     private static Map<String, String> invalidAuthResponses(
@@ -157,22 +151,20 @@ public class TcbCouponRollbackService {
         return response.toString();
     }
 
-    private static ObjectNode parseErrorResponse(String responseBody) {
-        if (responseBody != null && !responseBody.isBlank()) {
-            try {
-                JsonNode parsed = MAPPER.readTree(responseBody);
-                if (parsed != null && parsed.isObject()) {
-                    return (ObjectNode) parsed;
-                }
-            } catch (IOException ignored) {
-            }
-
-            ObjectNode response = MAPPER.createObjectNode();
-            response.put("message", responseBody);
-            return response;
+    private static String extractErrorMessage(String responseBody) {
+        if (responseBody == null || responseBody.isBlank()) {
+            return "Authentication failed.";
         }
 
-        return MAPPER.createObjectNode();
+        try {
+            JsonNode parsed = MAPPER.readTree(responseBody);
+            if (parsed != null && parsed.isObject() && parsed.hasNonNull("message")) {
+                return parsed.get("message").asText();
+            }
+        } catch (IOException ignored) {
+        }
+
+        return responseBody;
     }
 
     private static void validateRequestInputs(

@@ -825,6 +825,7 @@ found, the SDK treats the operation as idempotently complete and returns
 `status_code` as `ROLLBACK_SUCCESS`. Other rollback errors still fail.
 If the access key or access token is missing, invalid, or expired, the SDK returns
 `status_code` as `INVALID_AUTH` for each GS1 without retrying.
+These responses omit TCB diagnostic fields such as `code` and execution metadata.
 
 Response:
 
