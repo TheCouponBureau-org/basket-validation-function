@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Locale;
 
 public class TcbApiService {
 
@@ -119,6 +120,30 @@ public class TcbApiService {
         return statusCode == 408
                 || statusCode == 429
                 || (statusCode >= 500 && statusCode <= 599);
+    }
+
+    static boolean isAuthenticationFailure(TcbApiException exception) {
+        if (exception == null) {
+            return false;
+        }
+
+        if (exception.getStatusCode() == 401 || exception.getStatusCode() == 403) {
+            return true;
+        }
+
+        String responseBody = exception.getResponseBody();
+        if (responseBody == null) {
+            return false;
+        }
+
+        String normalizedBody = responseBody.toLowerCase(Locale.ROOT);
+        return normalizedBody.contains("forbidden")
+                || normalizedBody.contains("unauthorized")
+                || (normalizedBody.contains("token")
+                        && (normalizedBody.contains("expired")
+                                || normalizedBody.contains("invalid")))
+                || normalizedBody.contains("invalid access key")
+                || normalizedBody.contains("invalid api key");
     }
 
     private static TcbApiException httpFailure(

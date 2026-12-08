@@ -111,6 +111,30 @@ public class TcbCouponRollbackServiceTest {
     }
 
     @Test
+    void expiredTokenBadRequestReturnsInvalidAuthInsteadOfRollbackSuccess() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createServer(
+                400,
+                "{\"status\":\"error\","
+                        + "\"status_code\":\"TOKEN_EXPIRED\","
+                        + "\"message\":\"Access token expired\"}",
+                requestCount);
+
+        try {
+            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "expired-token", List.of(GS1));
+            JSONObject response = new JSONObject(responses.get(GS1));
+
+            assertEquals(1, requestCount.get());
+            assertEquals("error", response.getString("status"));
+            assertEquals("INVALID_AUTH", response.getString("status_code"));
+            assertEquals("Access token expired", response.getString("message"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void missingAccessKeyReturnsInvalidAuthWithoutHttpRequest() throws Exception {
         Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
                 "https://example.invalid", null, "token", List.of(GS1));

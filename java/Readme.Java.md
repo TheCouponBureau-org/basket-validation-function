@@ -152,7 +152,7 @@ Redemption response values:
 - `FULL_REDEMPTION`: all submitted coupons were redeemed.
 - `PARTIAL_REDEMPTION`: only some submitted coupons were redeemed; use `newly_redeemed` as the confirmed set.
 - `NO_REDEMPTION`: none of the submitted coupons were redeemed.
-- `INVALID_AUTH`: the access key or access token is missing or was rejected.
+- `INVALID_AUTH`: the access key or access token is missing, invalid, or expired.
 
 Normal redemption responses always include these arrays:
 
@@ -178,7 +178,7 @@ same value for every retry of that batch. This allows TCB to process retried
 final-redemption requests idempotently. Other HTTP `4xx` responses, including
 authentication failures, are not retried.
 
-A missing or invalid access key or access token returns immediately without
+A missing, invalid, or expired access key or access token returns immediately without
 retrying or making additional API calls:
 
 ```json
@@ -217,7 +217,7 @@ returns that GS1 as a successful rollback:
 
 Other rollback errors continue to fail normally.
 
-A missing or rejected access key or access token returns `INVALID_AUTH` for
+A missing, invalid, or expired access key or access token returns `INVALID_AUTH` for
 each GS1 without retrying:
 
 ```json

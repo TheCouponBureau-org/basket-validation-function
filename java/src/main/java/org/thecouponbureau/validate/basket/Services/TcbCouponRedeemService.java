@@ -266,17 +266,14 @@ public class TcbCouponRedeemService {
     }
 
     private static String invalidAuthResponse(TcbApiService.TcbApiException exception) {
-        ObjectNode response;
+        if (!TcbApiService.isAuthenticationFailure(exception)) {
+            throw exception;
+        }
 
+        ObjectNode response;
         try {
             response = parseErrorResponse(exception.getResponseBody());
         } catch (IOException parseException) {
-            if (exception.getStatusCode() != 403) {
-                throw new IllegalStateException(
-                        "Unable to parse TCB authentication error response.",
-                        parseException);
-            }
-
             response = MAPPER.createObjectNode();
             if (exception.getResponseBody() != null
                     && !exception.getResponseBody().isBlank()) {
@@ -284,18 +281,9 @@ public class TcbCouponRedeemService {
             }
         }
 
-        String message = response.path("message").asText("");
-
-        if (exception.getStatusCode() != 403
-                && !"forbidden".equalsIgnoreCase(message.trim())) {
-            throw exception;
-        }
-
-        if (!response.hasNonNull("status")) {
-            response.put("status", "error");
-        }
-        if (!response.hasNonNull("message") && exception.getStatusCode() == 403) {
-            response.put("message", "Forbidden");
+        response.put("status", "error");
+        if (!response.hasNonNull("message")) {
+            response.put("message", "Authentication failed.");
         }
         response.put("status_code", "INVALID_AUTH");
 

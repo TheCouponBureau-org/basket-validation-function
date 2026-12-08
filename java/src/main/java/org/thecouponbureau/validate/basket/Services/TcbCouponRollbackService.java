@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -96,11 +95,11 @@ public class TcbCouponRollbackService {
                                         mode + "/rollback/" + gs1);
                         return Map.entry(gs1, response.body());
                     } catch (TcbApiService.TcbApiException exception) {
+                        if (TcbApiService.isAuthenticationFailure(exception)) {
+                            return Map.entry(gs1, invalidAuthResponse(exception));
+                        }
                         if (isIdempotentRollbackResult(exception)) {
                             return Map.entry(gs1, rollbackSuccessResponse(gs1));
-                        }
-                        if (isInvalidAuthResult(exception)) {
-                            return Map.entry(gs1, invalidAuthResponse(exception));
                         }
                         throw exception;
                     }
@@ -128,21 +127,11 @@ public class TcbCouponRollbackService {
         return response.toString();
     }
 
-    private static boolean isInvalidAuthResult(TcbApiService.TcbApiException exception) {
-        if (exception.getStatusCode() == 403) {
-            return true;
-        }
-
-        String responseBody = exception.getResponseBody();
-        return responseBody != null
-                && responseBody.toLowerCase(Locale.ROOT).contains("forbidden");
-    }
-
     private static String invalidAuthResponse(TcbApiService.TcbApiException exception) {
         ObjectNode response = parseErrorResponse(exception.getResponseBody());
         response.put("status", "error");
         if (!response.hasNonNull("message")) {
-            response.put("message", "Forbidden");
+            response.put("message", "Authentication failed.");
         }
         response.put("status_code", "INVALID_AUTH");
         return response.toString();
@@ -177,6 +166,10 @@ public class TcbCouponRollbackService {
                 }
             } catch (IOException ignored) {
             }
+
+            ObjectNode response = MAPPER.createObjectNode();
+            response.put("message", responseBody);
+            return response;
         }
 
         return MAPPER.createObjectNode();

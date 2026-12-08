@@ -178,6 +178,32 @@ public class TcbCouponRedeemServiceTest {
     }
 
     @Test
+    void expiredTokenBadRequestReturnsInvalidAuthWithoutRetry() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+        HttpServer server = createErrorServer(
+                400,
+                "{\"status\":\"error\","
+                        + "\"status_code\":\"TOKEN_EXPIRED\","
+                        + "\"message\":\"Access token expired\"}",
+                requestCount);
+
+        try {
+            JSONObject error = new JSONObject(TcbCouponRedeemService.redeemCoupons(
+                    baseUrl(server),
+                    "key",
+                    "expired-token",
+                    List.of("8112007654320000019777529134616546")));
+
+            assertEquals(1, requestCount.get());
+            assertEquals("error", error.getString("status"));
+            assertEquals("INVALID_AUTH", error.getString("status_code"));
+            assertEquals("Access token expired", error.getString("message"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void missingAccessKeyReturnsInvalidAuthWithoutHttpRequest() throws Exception {
         JSONObject error = new JSONObject(TcbCouponRedeemService.redeemCoupons(
                 "https://example.invalid",

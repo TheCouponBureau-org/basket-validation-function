@@ -755,7 +755,7 @@ Redemption returns `status` as `success` or `error`. The supported
 | `FULL_REDEMPTION` | All submitted coupons were redeemed. |
 | `PARTIAL_REDEMPTION` | Only some coupons were redeemed; use `newly_redeemed` as the confirmed set. |
 | `NO_REDEMPTION` | No submitted coupons were redeemed. |
-| `INVALID_AUTH` | The access key or access token is missing or was rejected. |
+| `INVALID_AUTH` | The access key or access token is missing, invalid, or expired. |
 
 Normal redemption responses contain `newly_redeemed`, `already_redeemed`, and
 `expired` arrays. For batched redemption, the SDK combines each array in
@@ -823,7 +823,7 @@ Rollback uses DELETE `/accelerator/rollback/:gs1` in accelerator mode or
 If TCB reports that a coupon was already rolled back or its data string was not
 found, the SDK treats the operation as idempotently complete and returns
 `status_code` as `ROLLBACK_SUCCESS`. Other rollback errors still fail.
-If the access key or access token is missing or rejected, the SDK returns
+If the access key or access token is missing, invalid, or expired, the SDK returns
 `status_code` as `INVALID_AUTH` for each GS1 without retrying.
 
 Response:
