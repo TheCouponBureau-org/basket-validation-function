@@ -220,6 +220,23 @@ test("rollback returns MISSING_COUPON when no gs1 is provided", async () => {
     });
 });
 
+test("redeem and rollback return MISSING_COUPON for blank gs1 values", async () => {
+    const expected = {
+        status: "error",
+        message: "missing gs1",
+        status_code: "MISSING_COUPON",
+    };
+
+    assert.deepEqual(
+        await sdk.redeemCoupons("https://api.example.test", "key", "token", [" "]),
+        expected
+    );
+    assert.deepEqual(
+        await sdk.rollbackCoupons("https://api.example.test", "key", "token", [" "]),
+        expected
+    );
+});
+
 test("accelerator mode routes validation, parsing, redemption, and rollback correctly", async () => {
     const coupon = "8112009988459000019133924009755364";
     const fetchCode = "8112001234567890";

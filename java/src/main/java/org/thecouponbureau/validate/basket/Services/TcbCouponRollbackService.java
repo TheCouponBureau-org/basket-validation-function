@@ -6,7 +6,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -20,7 +19,7 @@ public class TcbCouponRollbackService {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    public static Map<String, String> rollbackCoupons(
+    public static String rollbackCoupons(
             String baseUrl,
             String accessKey,
             String accessToken,
@@ -28,14 +27,14 @@ public class TcbCouponRollbackService {
         return rollbackCoupons(baseUrl, accessKey, accessToken, gs1s, null);
     }
 
-    public static Map<String, String> rollbackCoupons(
+    public static String rollbackCoupons(
             String baseUrl,
             String accessKey,
             String accessToken,
             List<String> gs1s,
             String mode) {
 
-        if (gs1s == null || gs1s.isEmpty()) {
+        if (hasMissingGs1(gs1s)) {
             return missingCouponResponse();
         }
 
@@ -58,14 +57,14 @@ public class TcbCouponRollbackService {
 
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
 
-        Map<String, String> rollbackResponses = new LinkedHashMap<>();
+        ObjectNode rollbackResponses = MAPPER.createObjectNode();
 
         for (CompletableFuture<Map.Entry<String, String>> future : futures) {
             Map.Entry<String, String> entry = future.join();
-            rollbackResponses.put(entry.getKey(), entry.getValue());
+            rollbackResponses.set(entry.getKey(), parseResponse(entry.getValue()));
         }
 
-        return rollbackResponses;
+        return rollbackResponses.toString();
     }
 
     private static CompletableFuture<Map.Entry<String, String>> rollbackCouponAsync(
@@ -74,10 +73,6 @@ public class TcbCouponRollbackService {
             String accessToken,
             String gs1,
             String mode) {
-
-        if (isBlank(gs1)) {
-            throw new IllegalArgumentException("GS1 cannot be blank for rollback.");
-        }
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(java.net.URI.create(
@@ -135,16 +130,16 @@ public class TcbCouponRollbackService {
         return invalidAuthResponse(extractErrorMessage(exception.getResponseBody()));
     }
 
-    private static Map<String, String> invalidAuthResponses(
+    private static String invalidAuthResponses(
             List<String> gs1s,
             String message) {
 
-        String response = invalidAuthResponse(message);
-        Map<String, String> responses = new LinkedHashMap<>();
+        JsonNode response = parseResponse(invalidAuthResponse(message));
+        ObjectNode responses = MAPPER.createObjectNode();
         for (String gs1 : gs1s) {
-            responses.put(gs1, response);
+            responses.set(gs1, response);
         }
-        return responses;
+        return responses.toString();
     }
 
     private static String invalidAuthResponse(String message) {
@@ -155,12 +150,20 @@ public class TcbCouponRollbackService {
         return response.toString();
     }
 
-    private static Map<String, String> missingCouponResponse() {
-        Map<String, String> response = new LinkedHashMap<>();
+    private static String missingCouponResponse() {
+        ObjectNode response = MAPPER.createObjectNode();
         response.put("status", "error");
         response.put("message", "missing gs1");
         response.put("status_code", "MISSING_COUPON");
-        return response;
+        return response.toString();
+    }
+
+    private static JsonNode parseResponse(String responseBody) {
+        try {
+            return MAPPER.readTree(responseBody);
+        } catch (IOException exception) {
+            return MAPPER.getNodeFactory().textNode(responseBody);
+        }
     }
 
     private static String extractErrorMessage(String responseBody) {
@@ -196,5 +199,11 @@ public class TcbCouponRollbackService {
 
     private static boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    private static boolean hasMissingGs1(List<String> gs1s) {
+        return gs1s == null
+                || gs1s.isEmpty()
+                || gs1s.stream().anyMatch(TcbCouponRollbackService::isBlank);
     }
 }

@@ -5,7 +5,7 @@ const { REDEEM_CHUNK_SIZE } = require("../lib/constants");
 const { chunk } = require("../lib/coupon-utils");
 const { postJson } = require("../lib/tcb-api-client");
 const { normalizeMode, resolveRetailerEmailDomain } = require("../lib/tcb-mode");
-const { normalizeBaseUrl, requireTcbCredentials } = require("../lib/validation");
+const { isBlank, normalizeBaseUrl, requireTcbCredentials } = require("../lib/validation");
 
 async function redeemCoupons(
     baseUrl,
@@ -15,7 +15,7 @@ async function redeemCoupons(
     mode,
     retailerEmailDomain
 ) {
-    if (!Array.isArray(gs1s) || gs1s.length === 0) {
+    if (!Array.isArray(gs1s) || gs1s.length === 0 || gs1s.some(isBlank)) {
         return missingCouponResponse();
     }
     requireTcbCredentials(baseUrl, accessKey, accessToken, "TCB redeem");

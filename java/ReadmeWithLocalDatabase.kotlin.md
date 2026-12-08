@@ -765,7 +765,7 @@ Normal redemption responses contain `newly_redeemed`, `already_redeemed`, and
 `expired` arrays. For batched redemption, the SDK combines each array in
 batch-response order.
 
-Calling redemption or rollback with a null or empty GS1 list returns immediately
+Calling redemption or rollback with a null, empty, or blank GS1 list returns immediately
 without making a TCB API call:
 
 ```json
@@ -820,7 +820,7 @@ Response:
 Request:
 
 ```kotlin
-val rollbackResponses =
+val rollbackResponseJson =
     org.thecouponbureau.validate.basket.Services.TcbCouponRollbackService.rollbackCoupons(
         "https://api.try.thecouponbureau.org",
         "YOUR_ACCESS_KEY",
@@ -848,9 +848,9 @@ Response:
 
 ```json
 {
-  "8112009988459000019133924009755364": "{\"status\":\"success\",\"message\":\"Coupon rollback successful\"}",
-  "8112009988459000039133772240739897": "{\"status\":\"success\",\"message\":\"Coupon rollback successful\"}",
-  "8112009988459000049133939957096441": "{\"status\":\"success\",\"message\":\"Coupon rollback successful\"}"
+  "8112009988459000019133924009755364": {"status":"success","message":"Coupon rollback successful"},
+  "8112009988459000039133772240739897": {"status":"success","message":"Coupon rollback successful"},
+  "8112009988459000049133939957096441": {"status":"success","message":"Coupon rollback successful"}
 }
 ```
 
@@ -998,7 +998,7 @@ The following example hardcodes basket data and scanned coupon values, then uses
 96         println("redeemResponse = $redeemResponse")
 97
 98         // If transaction is voided later, roll back those redeemed coupons.
-99         val rollbackResponses = TcbCouponRollbackService.rollbackCoupons(
+99         val rollbackResponseJson = TcbCouponRollbackService.rollbackCoupons(
 100             tcbBaseUrl,
 101             tcbAccessKey,
 102             accessToken,
@@ -1006,7 +1006,7 @@ The following example hardcodes basket data and scanned coupon values, then uses
 104             validateInput.mode
 105         )
 106
-107         println("rollbackResponses = $rollbackResponses")
+107         println("rollbackResponse = $rollbackResponseJson")
 108     }
 109
 110     private fun buildBasket(): MutableList<BasketItem> {

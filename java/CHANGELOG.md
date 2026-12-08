@@ -10,3 +10,5 @@ The project follows Semantic Versioning.
   final redemption, rollback, token retrieval, and Master Offer File sync.
 - Includes retry handling, redemption idempotency, authentication error
   normalization, and multi-batch response aggregation.
+- Returns rollback results as JSON strings, including request-level
+  `MISSING_COUPON` errors and GS1-keyed per-coupon responses.

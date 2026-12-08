@@ -38,7 +38,7 @@ public class TcbCouponRedeemService {
             String mode,
             String retailerEmailDomain) {
 
-        if (gs1s == null || gs1s.isEmpty()) {
+        if (hasMissingGs1(gs1s)) {
             return missingCouponResponse();
         }
 
@@ -326,6 +326,12 @@ public class TcbCouponRedeemService {
 
     private static boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    private static boolean hasMissingGs1(List<String> gs1s) {
+        return gs1s == null
+                || gs1s.isEmpty()
+                || gs1s.stream().anyMatch(TcbCouponRedeemService::isBlank);
     }
 
     private static class RedeemRequest {

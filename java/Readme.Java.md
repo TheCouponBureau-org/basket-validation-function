@@ -203,7 +203,7 @@ retrying or making additional API calls:
 All `INVALID_AUTH` responses use this minimal shape. TCB fields such as `code`,
 `execution_id`, `execution_start_time`, and `execution_time_in_ms` are omitted.
 
-Calling redemption or rollback with a null or empty GS1 list returns immediately
+Calling redemption or rollback with a null, empty, or blank GS1 list returns immediately
 without making a TCB API call:
 
 ```json
@@ -221,7 +221,7 @@ confirmed redeemed for that transaction (saved as `redeemedGs1s`), its mode,
 and valid credentials:
 
 ```java
-java.util.Map<String, String> rollbackResponses = TcbCouponRollbackService.rollbackCoupons(
+String rollbackResponseJson = TcbCouponRollbackService.rollbackCoupons(
         baseUrl, accessKey, accessToken, redeemedGs1s, input.mode);
 ```
 
@@ -233,10 +233,12 @@ returns that GS1 as a successful rollback:
 
 ```json
 {
-  "status": "success",
-  "gs1": "8112007654320000019777852744776501",
-  "status_code": "ROLLBACK_SUCCESS",
-  "message": "Successfully rolled back"
+  "8112007654320000019777852744776501": {
+    "status": "success",
+    "gs1": "8112007654320000019777852744776501",
+    "status_code": "ROLLBACK_SUCCESS",
+    "message": "Successfully rolled back"
+  }
 }
 ```
 

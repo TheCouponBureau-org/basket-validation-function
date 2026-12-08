@@ -8,7 +8,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.apache.logging.log4j.LogManager;
@@ -151,18 +150,11 @@ public class BasketValidationService {
 					logger.info("====================================");
 					logger.info(rollbackGs1List);
 
-					Map<String, String> rollbackResponses = TcbCouponRollbackService.rollbackCoupons(input.tcbBaseUrl,
+					String rollbackResponse = TcbCouponRollbackService.rollbackCoupons(input.tcbBaseUrl,
 							input.tcbAccessKey, input.tcbAccessToken, rollbackGs1List, input.mode);
 
 					logger.info("Rollback Response:");
-
-					for (Map.Entry<String, String> entry : rollbackResponses.entrySet()) {
-
-						logger.info("----------------------------------------");
-						logger.info("GS1 : " + entry.getKey());
-						logger.info(entry.getValue());
-
-					}
+					logger.info(rollbackResponse);
 
 				} catch (Exception e) {
 
@@ -455,19 +447,11 @@ public class BasketValidationService {
 							logger.info("Rolling Back Coupons:");
 							logger.info(rollbackGs1List);
 
-							Map<String, String> rollbackResponses = TcbCouponRollbackService.rollbackCoupons(
+							String rollbackResponse = TcbCouponRollbackService.rollbackCoupons(
 									input.tcbBaseUrl, input.tcbAccessKey, input.tcbAccessToken, rollbackGs1List, input.mode);
 
 							logger.info("Rollback Response:");
-
-							for (Map.Entry<String, String> entry : rollbackResponses.entrySet()) {
-
-								logger.info("");
-								logger.info("----------------------------------------");
-								logger.info("GS1 : " + entry.getKey());
-								logger.info(entry.getValue());
-
-							}
+							logger.info(rollbackResponse);
 						} else {
 
 							logger.info("");
@@ -756,19 +740,11 @@ public class BasketValidationService {
 							logger.info("Rolling Back Coupons:");
 							logger.info(rollbackGs1List);
 
-							Map<String, String> rollbackResponses = TcbCouponRollbackService.rollbackCoupons(
+							String rollbackResponse = TcbCouponRollbackService.rollbackCoupons(
 									input.tcbBaseUrl, input.tcbAccessKey, input.tcbAccessToken, rollbackGs1List, input.mode);
 
 							logger.info("Rollback Response:");
-
-							for (Map.Entry<String, String> entry : rollbackResponses.entrySet()) {
-
-								logger.info("");
-								logger.info("----------------------------------------");
-								logger.info("GS1 : " + entry.getKey());
-								logger.info(entry.getValue());
-
-							}
+							logger.info(rollbackResponse);
 						} else {
 
 							logger.info("");

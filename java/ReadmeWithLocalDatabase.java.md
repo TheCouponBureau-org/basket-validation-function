@@ -762,7 +762,7 @@ Normal redemption responses contain `newly_redeemed`, `already_redeemed`, and
 `expired` arrays. For batched redemption, the SDK combines each array in
 batch-response order.
 
-Calling redemption or rollback with a null or empty GS1 list returns immediately
+Calling redemption or rollback with a null, empty, or blank GS1 list returns immediately
 without making a TCB API call:
 
 ```json
@@ -817,7 +817,7 @@ Response:
 Request:
 
 ```java
-Map<String, String> rollbackResponses =
+String rollbackResponseJson =
         org.thecouponbureau.validate.basket.Services.TcbCouponRollbackService.rollbackCoupons(
                 "https://api.try.thecouponbureau.org",
                 "YOUR_ACCESS_KEY",
@@ -843,9 +843,9 @@ Response:
 
 ```json
 {
-  "8112009988459000019133924009755364": "{\"status\":\"success\",\"message\":\"Coupon rollback successful\"}",
-  "8112009988459000039133772240739897": "{\"status\":\"success\",\"message\":\"Coupon rollback successful\"}",
-  "8112009988459000049133939957096441": "{\"status\":\"success\",\"message\":\"Coupon rollback successful\"}"
+  "8112009988459000019133924009755364": {"status":"success","message":"Coupon rollback successful"},
+  "8112009988459000039133772240739897": {"status":"success","message":"Coupon rollback successful"},
+  "8112009988459000049133939957096441": {"status":"success","message":"Coupon rollback successful"}
 }
 ```
 
@@ -995,14 +995,14 @@ The following example hardcodes basket data and scanned coupon values, then uses
 98         System.out.println("redeemResponse = " + redeemResponse);
 99
 100         // If transaction is voided later, roll back those redeemed coupons.
-101         Map<String, String> rollbackResponses = TcbCouponRollbackService.rollbackCoupons(
+101         String rollbackResponseJson = TcbCouponRollbackService.rollbackCoupons(
 102                 tcbBaseUrl,
 103                 tcbAccessKey,
 104                 accessToken,
 105                 appliedCouponGs1s,
 106                 validateInput.mode);
 107
-108         System.out.println("rollbackResponses = " + rollbackResponses);
+108         System.out.println("rollbackResponse = " + rollbackResponseJson);
 109     }
 110
 111     private static List<BasketItem> buildBasket() {

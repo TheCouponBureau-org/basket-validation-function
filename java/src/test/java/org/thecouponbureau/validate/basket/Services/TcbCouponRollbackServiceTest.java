@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpServer;
@@ -31,9 +30,9 @@ public class TcbCouponRollbackServiceTest {
                 requestCount);
 
         try {
-            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
-                    baseUrl(server), "key", "token", List.of(GS1));
-            JSONObject response = new JSONObject(responses.get(GS1));
+            JSONObject responses = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "token", List.of(GS1)));
+            JSONObject response = responses.getJSONObject(GS1);
 
             assertEquals(1, requestCount.get());
             assertEquals("success", response.getString("status"));
@@ -55,9 +54,9 @@ public class TcbCouponRollbackServiceTest {
                 requestCount);
 
         try {
-            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
-                    baseUrl(server), "key", "token", List.of(GS1));
-            JSONObject response = new JSONObject(responses.get(GS1));
+            JSONObject responses = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "token", List.of(GS1)));
+            JSONObject response = responses.getJSONObject(GS1);
 
             assertEquals(1, requestCount.get());
             assertEquals("ROLLBACK_SUCCESS", response.getString("status_code"));
@@ -75,9 +74,9 @@ public class TcbCouponRollbackServiceTest {
                 requestCount);
 
         try {
-            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
-                    baseUrl(server), "key", "token", List.of(GS1));
-            JSONObject response = new JSONObject(responses.get(GS1));
+            JSONObject responses = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "token", List.of(GS1)));
+            JSONObject response = responses.getJSONObject(GS1);
 
             assertEquals(1, requestCount.get());
             assertEquals("success", response.getString("status"));
@@ -97,9 +96,9 @@ public class TcbCouponRollbackServiceTest {
                 requestCount);
 
         try {
-            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
-                    baseUrl(server), "invalid-key", "invalid-token", List.of(GS1));
-            JSONObject response = new JSONObject(responses.get(GS1));
+            JSONObject responses = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "invalid-key", "invalid-token", List.of(GS1)));
+            JSONObject response = responses.getJSONObject(GS1);
 
             assertEquals(1, requestCount.get());
             assertEquals("error", response.getString("status"));
@@ -124,9 +123,9 @@ public class TcbCouponRollbackServiceTest {
                 requestCount);
 
         try {
-            Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
-                    baseUrl(server), "key", "expired-token", List.of(GS1));
-            JSONObject response = new JSONObject(responses.get(GS1));
+            JSONObject responses = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                    baseUrl(server), "key", "expired-token", List.of(GS1)));
+            JSONObject response = responses.getJSONObject(GS1);
 
             assertEquals(1, requestCount.get());
             assertEquals("error", response.getString("status"));
@@ -143,9 +142,9 @@ public class TcbCouponRollbackServiceTest {
 
     @Test
     void missingAccessKeyReturnsInvalidAuthWithoutHttpRequest() throws Exception {
-        Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
-                "https://example.invalid", null, "token", List.of(GS1));
-        JSONObject response = new JSONObject(responses.get(GS1));
+        JSONObject responses = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                "https://example.invalid", null, "token", List.of(GS1)));
+        JSONObject response = responses.getJSONObject(GS1);
 
         assertEquals("error", response.getString("status"));
         assertEquals("INVALID_AUTH", response.getString("status_code"));
@@ -154,9 +153,9 @@ public class TcbCouponRollbackServiceTest {
 
     @Test
     void missingAccessTokenReturnsInvalidAuthWithoutHttpRequest() throws Exception {
-        Map<String, String> responses = TcbCouponRollbackService.rollbackCoupons(
-                "https://example.invalid", "key", " ", List.of(GS1));
-        JSONObject response = new JSONObject(responses.get(GS1));
+        JSONObject responses = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                "https://example.invalid", "key", " ", List.of(GS1)));
+        JSONObject response = responses.getJSONObject(GS1);
 
         assertEquals("error", response.getString("status"));
         assertEquals("INVALID_AUTH", response.getString("status_code"));
@@ -165,12 +164,25 @@ public class TcbCouponRollbackServiceTest {
 
     @Test
     void missingCouponReturnsStructuredErrorWithoutHttpRequest() throws Exception {
-        Map<String, String> response = TcbCouponRollbackService.rollbackCoupons(
+        String responseJson = TcbCouponRollbackService.rollbackCoupons(
                 "https://example.invalid", "key", "token", List.of());
+        JSONObject response = new JSONObject(responseJson);
 
-        assertEquals("error", response.get("status"));
-        assertEquals("missing gs1", response.get("message"));
-        assertEquals("MISSING_COUPON", response.get("status_code"));
+        assertEquals(
+                "{\"status\":\"error\",\"message\":\"missing gs1\",\"status_code\":\"MISSING_COUPON\"}",
+                responseJson);
+        assertEquals("error", response.getString("status"));
+        assertEquals("missing gs1", response.getString("message"));
+        assertEquals("MISSING_COUPON", response.getString("status_code"));
+    }
+
+    @Test
+    void blankCouponReturnsJsonInsteadOfThrowing() throws Exception {
+        JSONObject response = new JSONObject(TcbCouponRollbackService.rollbackCoupons(
+                "https://example.invalid", "key", "token", List.of(" ")));
+
+        assertEquals("error", response.getString("status"));
+        assertEquals("MISSING_COUPON", response.getString("status_code"));
     }
 
     private static HttpServer createServer(

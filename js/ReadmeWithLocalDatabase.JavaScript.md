@@ -233,7 +233,7 @@ using `newly_redeemed` rather than assuming every submitted coupon succeeded.
 
 Supported redemption status codes are `FULL_REDEMPTION`, `PARTIAL_REDEMPTION`,
 `NO_REDEMPTION`, `INVALID_AUTH`, and `MISSING_COUPON`. Calling redemption or
-rollback with a null or empty GS1 list returns without making a TCB API call:
+rollback with a null, empty, or blank GS1 list returns without making a TCB API call:
 
 ```json
 {
