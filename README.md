@@ -21,6 +21,7 @@ only after payment succeeds.
 | Use the SDK from JavaScript | [JavaScript Integration](js/Readme.JavaScript.md) |
 | Use JavaScript with an optional local offer database | [JavaScript with Local Database](js/ReadmeWithLocalDatabase.JavaScript.md) |
 | Use the native .NET Framework 4.5 DLL | [.NET Framework 4.5 Integration](dotnet45/Readme.DotNet45.md) |
+| After integrating the SDK, verify coupon discounts at your register | [Retailer POS Testing in Pulse](Retail%20POS%20Testing%20Readme.md) |
 
 ## Host the JavaScript SDK as an Express API
 
