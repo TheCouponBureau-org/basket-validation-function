@@ -78,7 +78,7 @@ function buildSyncUrl(baseUrl, dateRange, pageNo) {
 
 function mapSyncResponse(response) {
     return {
-        status: response?.status,
+        status: isBlank(response?.status) ? "success" : response.status,
         data: Array.isArray(response?.data) ? response.data.map(mapRecord).filter(Boolean) : [],
         next_page_no: response?.nextPageNo ?? response?.next_page_no ?? null,
         execution_id: response?.execution_id,
@@ -93,11 +93,17 @@ function mapRecord(record) {
 
     const purchaseRequirement = {};
     for (const field of PURCHASE_REQUIREMENT_FIELDS) {
-        if (record[field] !== undefined && record[field] !== null) {
+        if (hasMofValue(record[field])) {
             purchaseRequirement[field] = record[field];
         }
     }
     return { base_gs1: baseGs1, purchase_requirement: purchaseRequirement };
+}
+
+function hasMofValue(value) {
+    return value !== undefined
+        && value !== null
+        && (!Array.isArray(value) || value.length > 0);
 }
 
 function utcDateOnly(value) {

@@ -331,11 +331,12 @@ test("MOF sync maps nextPageNo and SDK purchase requirement shape", async () => 
     global.fetch = async (url) => {
         requestedUrl = url;
         return jsonResponse({
-            status: "success",
             data: [
                 {
                     base_gs1: "811200998845900001",
                     primary_purchase_gtins: ["037000930396"],
+                    primary_purchase_eans: [],
+                    second_purchase_gtins: null,
                     primary_purchase_requirements: 1,
                     funder_id: "ignored",
                 },
@@ -352,6 +353,7 @@ test("MOF sync maps nextPageNo and SDK purchase requirement shape", async () => 
     );
 
     assert.match(requestedUrl, /\/syncmof\/\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}\/updated\?pageNo=$/);
+    assert.equal(response.status, "success");
     assert.equal(response.next_page_no, "page-2");
     assert.deepEqual(response.data[0], {
         base_gs1: "811200998845900001",

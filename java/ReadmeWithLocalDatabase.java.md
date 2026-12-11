@@ -111,13 +111,13 @@ try (Jedis jedis = new Jedis("localhost", 6379)) {
 
 Mode behavior:
 
-- `initial` = last 6 months through today
-- `incremental` = yesterday through today
+- `initial` = last 6 months through tomorrow
+- `incremental` = yesterday through tomorrow
 
 Example date windows if today is `2026-08-17`:
 
-- `initial` => `2026-02-17` through `2026-08-17`
-- `incremental` => `2026-08-16` through `2026-08-17`
+- `initial` => `2026-02-17` through `2026-08-18`
+- `incremental` => `2026-08-16` through `2026-08-18`
 
 Returned shape:
 
@@ -127,6 +127,9 @@ Returned shape:
 - `data[].purchaseRequirement.primaryPurchaseReqCode`
 - `data[].purchaseRequirement.saveValueCode`
 - and the other SDK-native `PurchaseRequirement` fields
+
+The SDK defaults a missing response status to `success`. Within each
+`purchaseRequirement`, fields with null values and empty arrays are omitted.
 
 Use `nextPageNo` to request the next page. When `nextPageNo = -1`, there are no more records.
 

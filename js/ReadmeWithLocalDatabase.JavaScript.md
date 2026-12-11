@@ -68,6 +68,9 @@ Use `initial` for the first six-month load through tomorrow and `incremental`
 for regular updates from yesterday through tomorrow. Continue until
 `next_page_no` is `-1`.
 
+The SDK defaults a missing response status to `success`. Within each
+`purchase_requirement`, null values and empty arrays are omitted.
+
 ```javascript
 async function syncOffers(mode) {
     let pageNo = "";

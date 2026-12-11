@@ -10,3 +10,5 @@ here. The package follows Semantic Versioning.
   final redemption, rollback, token retrieval, and Master Offer File sync.
 - Includes retry handling, redemption idempotency, authentication error
   normalization, and multi-batch processing.
+- Normalizes a missing MOF sync status to `success` and omits null or empty
+  purchase-requirement fields from mapped MOF records.

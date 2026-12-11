@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
@@ -84,17 +85,21 @@ public class TcbMofSyncService {
 
         try {
             ApiResponse apiResponse = MAPPER.readValue(response.body(), ApiResponse.class);
-            SyncMofResponse mappedResponse = new SyncMofResponse();
-            mappedResponse.status = apiResponse.status;
-            mappedResponse.nextPageNo = apiResponse.nextPageNo;
-            mappedResponse.executionId = apiResponse.executionId;
-            mappedResponse.executionTimeInMs = apiResponse.executionTimeInMs;
-            mappedResponse.executionStartTime = apiResponse.executionStartTime;
-            mappedResponse.data = mapRecords(apiResponse.data);
-            return mappedResponse;
+            return mapResponse(apiResponse);
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to parse TCB syncmof response.", exception);
         }
+    }
+
+    static SyncMofResponse mapResponse(ApiResponse apiResponse) {
+        SyncMofResponse mappedResponse = new SyncMofResponse();
+        mappedResponse.status = isBlank(apiResponse.status) ? "success" : apiResponse.status;
+        mappedResponse.nextPageNo = apiResponse.nextPageNo;
+        mappedResponse.executionId = apiResponse.executionId;
+        mappedResponse.executionTimeInMs = apiResponse.executionTimeInMs;
+        mappedResponse.executionStartTime = apiResponse.executionStartTime;
+        mappedResponse.data = mapRecords(apiResponse.data);
+        return mappedResponse;
     }
 
     static DateRange resolveDateRange(String mode, LocalDate currentDate) {
@@ -124,7 +129,7 @@ public class TcbMofSyncService {
             MasterOfferFileRecord record = new MasterOfferFileRecord();
             record.baseGs1 = apiRecord.baseGs1;
 
-            PurchaseRequirement purchaseRequirement = new PurchaseRequirement();
+            PurchaseRequirement purchaseRequirement = new MofPurchaseRequirement();
             purchaseRequirement.primaryPurchaseGtins = apiRecord.primaryPurchaseGtins;
             purchaseRequirement.primaryPurchaseEans = apiRecord.primaryPurchaseEans;
             purchaseRequirement.excludedPrimaryPurchaseGtins = apiRecord.excludedPrimaryPurchaseGtins;
@@ -269,6 +274,11 @@ public class TcbMofSyncService {
         public String baseGs1;
         @JsonProperty("purchase_requirement")
         public PurchaseRequirement purchaseRequirement;
+    }
+
+    /** Sparse MOF representation that omits fields without usable values. */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public static class MofPurchaseRequirement extends PurchaseRequirement {
     }
 
     static class DateRange {

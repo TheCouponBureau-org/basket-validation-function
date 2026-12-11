@@ -12,3 +12,5 @@ The project follows Semantic Versioning.
   normalization, and multi-batch response aggregation.
 - Returns rollback results as JSON strings, including request-level
   `MISSING_COUPON` errors and GS1-keyed per-coupon responses.
+- Normalizes a missing MOF sync status to `success` and omits null or empty
+  purchase-requirement fields from serialized MOF records.

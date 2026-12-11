@@ -1,11 +1,14 @@
 package org.thecouponbureau.validate.basket.Services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.Test;
@@ -56,6 +59,43 @@ public class TcbMofSyncServiceTest {
         assertEquals(Long.valueOf(2), records.get(0).purchaseRequirement.primaryPurchaseRequirements);
         assertEquals(Integer.valueOf(0), records.get(0).purchaseRequirement.primaryPurchaseReqCode);
         assertEquals(Integer.valueOf(0), records.get(0).purchaseRequirement.saveValueCode);
+    }
+
+    @Test
+    void defaultsMissingStatusToSuccess() {
+        TcbMofSyncService.ApiResponse apiResponse = new TcbMofSyncService.ApiResponse();
+        apiResponse.data = List.of();
+
+        TcbMofSyncService.SyncMofResponse response =
+                TcbMofSyncService.mapResponse(apiResponse);
+
+        assertEquals("success", response.status);
+    }
+
+    @Test
+    void serializesMofPurchaseRequirementWithoutNullsOrEmptyArrays() throws Exception {
+        TcbMofSyncService.ApiRecord apiRecord = new TcbMofSyncService.ApiRecord();
+        apiRecord.baseGs1 = "811200765432027977";
+        apiRecord.primaryPurchaseGtins = List.of("030772002063", "030772002070");
+        apiRecord.primaryPurchaseEans = List.of();
+        apiRecord.excludedPrimaryPurchaseGtins = List.of();
+        apiRecord.primaryPurchaseSaveValue = 100L;
+        apiRecord.primaryPurchaseRequirements = 2L;
+        apiRecord.primaryPurchaseReqCode = 0;
+        apiRecord.saveValueCode = 0;
+
+        TcbMofSyncService.MasterOfferFileRecord record =
+                TcbMofSyncService.mapRecords(List.of(apiRecord)).get(0);
+        JsonNode purchaseRequirement = new ObjectMapper()
+                .valueToTree(record)
+                .path("purchase_requirement");
+
+        assertTrue(purchaseRequirement.has("primaryPurchaseGtins"));
+        assertTrue(purchaseRequirement.has("primaryPurchaseSaveValue"));
+        assertFalse(purchaseRequirement.has("primaryPurchaseEans"));
+        assertFalse(purchaseRequirement.has("excludedPrimaryPurchaseGtins"));
+        assertFalse(purchaseRequirement.has("secondPurchaseGtins"));
+        assertFalse(purchaseRequirement.has("appliesToWhichItem"));
     }
 
     @Test
