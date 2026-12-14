@@ -4,11 +4,18 @@ After integrating the **TCB 8112 Basket Validation SDK**, use Pulse to verify th
 
 **Before you begin**, sign in with a Pulse account that has Retailer POS Testing access. Connect your test register to the TCB test environment and choose products the register recognizes. If it doesn’t carry the items in a shared offer, start with [Test with products you sell](#test-with-products-you-sell).
 
-[Open Retailer POS Testing in Pulse](https://pulse.thecouponbureau.org/coupon-clipper/offers?workflow=retailer#pos-home) · For a guided walkthrough, choose **Start guide** or **Watch video guide** on the home screen.
+[Open Retailer POS Testing in Pulse](https://pulse.thecouponbureau.org/coupon-clipper/offers?workflow=retailer#pos-home) · For a guided walkthrough, choose **Detailed walkthrough** or **Watch video guide** on the home screen.
+
+![The four steps in Pulse are to choose an offer, prepare a basket, check the discount, and repeat the sale at your test register.](docs/retailer-pos/overview.jpg)
 
 ## Run your first test with a shared offer
 
-1. Open **Test Offers** and choose a shared offer. Select **Requirements** to see which products qualify, how many to buy, and what savings to expect.
+1. Select **Test shared offers** on the home screen and choose an offer. Select **Requirements** to see which products qualify, how many to buy, and what savings to expect.
+
+   You can test in Pulse right away. For register setup, select **Download products for this offer** to get the eligible UPCs and prices, or download the full CSV from **Product Library** once for all shared offers.
+
+   ![Purchase requirements for a shared offer showing the two-item minimum, $1 savings, product CSV download, and eligible UPCs.](docs/retailer-pos/requirements.jpg)
+
 2. Select **Quick test** on an offer that provides it. Pulse prepares a qualifying basket, adds a test coupon, checks the discount, and opens checkout.
 3. Review the applied coupon, subtotal, coupon discount, and amount to pay before tax. If you change any products, quantities, prices, or coupons, select **Check Discount** again.
 4. At checkout, open **PDFs → Test sheet PDF**. Print the sheet for the basket you just checked.
@@ -36,10 +43,12 @@ The second basket checks the purchase requirement. With only one eligible item, 
 
 | On the Pulse home screen | What to do |
 | --- | --- |
-| **Product Catalog** | Find the UPCs used at your register. To add several products, choose **Upload products → Download CSV template**. Enter your UPCs, names, and unit prices, then upload the file. Keep the UPC column formatted as text to preserve leading zeros. |
-| **Create offer** | Choose a template and select **Use template**. Enter a description, eligible UPCs, the required quantity or spend, and the savings for that template. Review the values, then select **Create and lock offer**. |
-| **Test Offers** | Select your offer under **My custom offers**. Choose **Review products** and add items in the quantities you want to test. Select **Add Coupon**, choose **Individual codes** or **Shared fetch code** when available, then select **Add coupons and go to checkout**. |
+| **Product Library** | Find the UPCs used at your register. To add several products, choose **Upload products → Download CSV template**. Enter your UPCs, names, and unit prices, then upload the file. Keep the UPC column formatted as text to preserve leading zeros. |
+| **Need a different offer?** | Choose a template and select **Use template**. Enter a description, eligible UPCs, the required quantity or spend, and the savings for that template. Review the values, then select **Create and lock offer**. |
+| **My custom offers** | Select your saved offer. Choose **Review products** and add items in the quantities you want to test. Select **Add Coupon**, choose **Individual codes** or **Shared fetch code** when available, then select **Add coupons and go to checkout**. |
 | **Import a basket** | If you already have a saved basket, upload or paste its JSON. Choose **Preview**, then **Load as new transaction** to open it in checkout. |
+
+![The Create an offer form shows the description, required quantity, and UPC fields alongside My custom offers.](docs/retailer-pos/custom-offer.jpg)
 
 At checkout, use **Product Library**, enter a UPC, or scan a product barcode to add another item. Under **Coupons and savings**, use **Add coupon** to enter or scan a code, or **Browse offers** to add another offer to the current transaction. Check the coupons you want to apply, run **Check Discount**, and download the updated test sheet.
 
