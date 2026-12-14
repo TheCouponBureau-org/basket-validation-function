@@ -6,9 +6,39 @@ After integrating the **TCB 8112 Basket Validation SDK**, use Pulse to verify th
 
 [Open Retailer POS Testing in Pulse](https://pulse.thecouponbureau.org/coupon-clipper/offers?workflow=retailer#pos-home) · For a guided walkthrough, choose **Detailed walkthrough** or **Watch video guide** on the home screen.
 
-![The four steps in Pulse are to choose an offer, prepare a basket, check the discount, and repeat the sale at your test register.](docs/retailer-pos/overview.jpg)
+## From Pulse to your test register
+
+```mermaid
+flowchart TD
+    subgraph Pulse["In Pulse"]
+        Offer["1. Choose a shared or custom offer"]
+        Basket["2. Add products and select coupons"]
+        Check["3. Check the discount and review the totals"]
+        Offer --> Basket --> Check
+    end
+    Check --> Sheet["Download the POS test sheet"]
+    subgraph Register["At your test register"]
+        Scan["4. Scan products first, then coupons"]
+        Match{"Do the applied coupons, subtotal,<br/>discount, and pre-tax total match Pulse?"}
+        Scan --> Match
+        Match -->|Yes| Pass["Test passed"]
+        Match -->|No| Review["Check UPCs, quantities, prices,<br/>and coupon codes before retrying"]
+    end
+    Sheet --> Scan
+
+    classDef handoff fill:#13596b,stroke:#13596b,color:#fff
+    classDef success fill:#def4eb,stroke:#18705b,color:#104c40
+    classDef retry fill:#fff4db,stroke:#ac7016,color:#65420d
+    class Sheet handoff
+    class Pass success
+    class Review retry
+```
+
+If the results differ, [check the cause](#if-your-register-and-pulse-disagree). If you change the basket or coupons in Pulse, run **Check Discount** again and download a fresh sheet.
 
 ## Run your first test with a shared offer
+
+![Pulse home showing the four testing steps and the Test shared offers button.](docs/retailer-pos/overview.jpg)
 
 1. Select **Test shared offers** on the home screen and choose an offer. Select **Requirements** to see which products qualify, how many to buy, and what savings to expect.
 
@@ -17,8 +47,7 @@ After integrating the **TCB 8112 Basket Validation SDK**, use Pulse to verify th
    ![Purchase requirements for a shared offer showing the two-item minimum, $1 savings, product CSV download, and eligible UPCs.](docs/retailer-pos/requirements.jpg)
 
 2. Select **Quick test** on an offer that provides it. Pulse prepares a qualifying basket, adds a test coupon, checks the discount, and opens checkout.
-3. Review the applied coupon, subtotal, coupon discount, and amount to pay before tax. If you change any products, quantities, prices, or coupons, select **Check Discount** again.
-4. At checkout, open **PDFs → Test sheet PDF**. Print the sheet for the basket you just checked.
+3. Review the applied coupon, subtotal, coupon discount, and amount to pay before tax. At checkout, open **PDFs → Test sheet PDF**. Print the sheet for the basket you just checked.
 
 ## Replay the basket at your register
 
