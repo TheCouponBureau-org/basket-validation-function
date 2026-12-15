@@ -6,6 +6,35 @@ Simulate a sale in Pulse, then repeat it at your test register. Compare the coup
 
 ![Pulse Home with shared offers, your own offers, Past results and the Video guide](docs/retailer-pos/overview.jpg)
 
+## From Pulse to your test register
+
+```mermaid
+flowchart TD
+    subgraph Pulse["In Pulse"]
+        Shared["Choose a shared offer"] --> Basket["Review products and add items"]
+        Custom["Create or select a custom offer"] --> Basket
+        Basket --> Checkout["Go to checkout and select coupons"]
+        Checkout --> Check["Check discount"]
+    end
+
+    Check --> Sheet["Download test sheet"]
+
+    subgraph Register["At your test register"]
+        Scan["Scan products first, then coupons"]
+        Scan --> Match{"Do the applied coupons, subtotal,<br/>discount and total before tax<br/>match the sheet?"}
+        Match -->|Yes| Pass["Test passed"]
+        Match -->|No| Fix["Check products, prices, quantities<br/>and coupon codes"]
+        Fix -->|Correct the sale and retry| Scan
+    end
+
+    Sheet --> Scan
+    style Sheet fill:#13596b,stroke:#13596b,color:#fff
+    style Pass fill:#def4eb,stroke:#18705b,color:#104c40
+    style Fix fill:#fff4db,stroke:#ac7016,color:#65420d
+```
+
+If the results differ, [check what to fix](#if-your-register-and-pulse-disagree). If you change anything in Pulse, check the discount again and download a new sheet before retrying.
+
 ## Run your first test with a shared offer
 
 1. On Home, select **Start with shared offers**. Find **Buy 2 Products in Group A and Save $1.00**.
@@ -39,8 +68,6 @@ Select **Download test sheet**. If you change the basket or coupons, check the d
 2. Scan the product barcodes first. For this example, scan the dish soap twice. Confirm the quantity and unit price.
 3. Scan the coupon barcodes in the order shown. If you chose **Shared code**, scan it once. Use the individual codes only in a separate sale.
 4. Before payment, compare the applied coupons, subtotal, discount and total before tax with the sheet. **The test passes when all four match.**
-
-If anything differs, [check what to fix](#if-your-register-and-pulse-disagree) and repeat the sale.
 
 ## Test with products you sell
 
