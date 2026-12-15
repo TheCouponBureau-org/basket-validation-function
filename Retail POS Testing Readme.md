@@ -1,96 +1,95 @@
 # Retailer POS Testing in Pulse
 
-After integrating the **TCB 8112 Basket Validation SDK**, use Pulse to verify the discount at your register. Run a basket in Pulse to get a printable test sheet with barcodes, quantities, prices, and expected totals. Scan the same basket at your register and compare the results.
+Simulate a sale in Pulse, then repeat it at your test register. Compare the coupons and totals to spot and fix issues before going live.
 
-**Before you begin**, sign in with a Pulse account that has Retailer POS Testing access. Connect your test register to the TCB test environment and choose products the register recognizes. If it doesn’t carry the items in a shared offer, start with [Test with products you sell](#test-with-products-you-sell).
+[Open Retailer POS Testing in Pulse](https://pulse.thecouponbureau.org/coupon-clipper/offers?workflow=retailer#pos-home) and sign in. Choose **Start with shared offers** to try sample products, or [use your own products](#test-with-products-you-sell). For a guided example, select **Video guide** on Home.
 
-[Open Retailer POS Testing in Pulse](https://pulse.thecouponbureau.org/coupon-clipper/offers?workflow=retailer#pos-home) · For a guided walkthrough, choose **Detailed walkthrough** or **Watch video guide** on the home screen.
-
-## From Pulse to your test register
-
-```mermaid
-flowchart TD
-    subgraph Pulse["In Pulse"]
-        Offer["1. Choose a shared or custom offer"]
-        Basket["2. Add products and select coupons"]
-        Check["3. Check the discount and review the totals"]
-        Offer --> Basket --> Check
-    end
-    Check --> Sheet["Download the POS test sheet"]
-    subgraph Register["At your test register"]
-        Scan["4. Scan products first, then coupons"]
-        Match{"Do the applied coupons, subtotal,<br/>discount, and pre-tax total match Pulse?"}
-        Scan --> Match
-        Match -->|Yes| Pass["Test passed"]
-        Match -->|No| Review["Check UPCs, quantities, prices,<br/>and coupon codes before retrying"]
-    end
-    Sheet --> Scan
-
-    classDef handoff fill:#13596b,stroke:#13596b,color:#fff
-    classDef success fill:#def4eb,stroke:#18705b,color:#104c40
-    classDef retry fill:#fff4db,stroke:#ac7016,color:#65420d
-    class Sheet handoff
-    class Pass success
-    class Review retry
-```
-
-If the results differ, [check the cause](#if-your-register-and-pulse-disagree). If you change the basket or coupons in Pulse, run **Check Discount** again and download a fresh sheet.
+![Pulse Home with shared offers, your own offers, Past results and the Video guide](docs/retailer-pos/overview.jpg)
 
 ## Run your first test with a shared offer
 
-![Pulse home showing the four testing steps and the Test shared offers button.](docs/retailer-pos/overview.jpg)
+1. On Home, select **Start with shared offers**. Find **Buy 2 Products in Group A and Save $1.00**.
+2. Open **Requirements** on the offer card. Group A is the list of products that count toward this offer. Check the product name, size and barcode number (UPC).
 
-1. Select **Test shared offers** on the home screen and choose an offer. Select **Requirements** to see which products qualify, how many to buy, and what savings to expect.
+   ![Purchase requirements showing the two-item minimum, $1 savings and eligible products](docs/retailer-pos/requirements.jpg)
 
-   You can test in Pulse right away. For register setup, select **Download products for this offer** to get the eligible UPCs and prices, or download the full CSV from **Product Library** once for all shared offers.
+3. Close **Requirements**, check the box on the offer and select **Review products**.
+4. Select **Add** beside the first dish soap. Use **+** to set the quantity to **2**.
+5. If you see **Next**, select it and choose **Individual codes**. Select **Go to checkout**. Pulse adds the coupon for your offer.
 
-   ![Purchase requirements for a shared offer showing the two-item minimum, $1 savings, product CSV download, and eligible UPCs.](docs/retailer-pos/requirements.jpg)
+**Shortcut** — When available, **Quick test** builds a sample basket and checks the discount for you.
 
-2. Select **Quick test** on an offer that provides it. Pulse prepares a qualifying basket, adds a test coupon, checks the discount, and opens checkout.
-3. Review the applied coupon, subtotal, coupon discount, and amount to pay before tax. At checkout, open **PDFs → Test sheet PDF**. Print the sheet for the basket you just checked.
+## Check the discount
+
+At checkout, check the quantity and price. You can search for another item, scan its barcode or select **Remove**. Under **Coupons**, uncheck a coupon to leave it out, or use **Add coupon** to enter or scan another code.
+
+Select **Check discount**. Check which coupon applied and how much it saved. For two bottles at $2.49 each, the total before tax should be **$3.98**.
+
+![Checkout showing a $4.98 subtotal, $1 coupon discount and $3.98 total before tax](docs/retailer-pos/checkout.jpg)
+
+Select **Download test sheet**. If you change the basket or coupons, check the discount again and download a new sheet.
+
+> **Keep the coupons available for your register.** Checking the discount does not use them. Skip **Redeem coupons** in Pulse if you plan to scan them at your register.
 
 ## Replay the basket at your register
 
-1. Start a fresh transaction. Scan the **product barcodes** first. Match each item’s quantity and unit price to the sheet.
-2. Scan the **coupon barcodes** in the order shown. If you chose a shared fetch code, scan it once. It can represent several coupons. If you need the individual fallback barcodes, use them in a separate checkout.
-3. Before payment, compare the register result with Pulse. **The test passes when the same coupons apply and the subtotal, coupon discount, and pre-tax total match.**
+**One-time setup** — Connect your test register to the TCB test environment. For shared offers, use the **Shared products CSV** link on the test sheet to load the products and prices. Skip this step if they’re already set up.
 
-**Check Discount** validates the basket without redeeming coupons. If you also test redemption, complete the test payment first, then redeem only the coupon codes returned as applied. See the [8112 checkout and redemption guide](8112-Redemption.md).
+1. Print the sheet and start a new sale at your test register.
+2. Scan the product barcodes first. For this example, scan the dish soap twice. Confirm the quantity and unit price.
+3. Scan the coupon barcodes in the order shown. If you chose **Shared code**, scan it once. Use the individual codes only in a separate sale.
+4. Before payment, compare the applied coupons, subtotal, discount and total before tax with the sheet. **The test passes when all four match.**
 
-### A “buy two, save $1.00” example
-
-Use one eligible product priced at $2.49 and one coupon. Run each row as a separate test with no other promotions.
-
-| Basket at the register | Subtotal | Expected discount | Expected total before tax |
-| --- | ---: | ---: | ---: |
-| 2 eligible units at $2.49 each | $4.98 | $1.00 | $3.98 |
-| 1 eligible unit at $2.49 | $2.49 | $0.00 | $2.49 |
-
-The second basket checks the purchase requirement. With only one eligible item, the correct outcome is a zero discount.
+If anything differs, [check what to fix](#if-your-register-and-pulse-disagree) and repeat the sale.
 
 ## Test with products you sell
 
-| On the Pulse home screen | What to do |
-| --- | --- |
-| **Product Library** | Find the UPCs used at your register. To add several products, choose **Upload products → Download CSV template**. Enter your UPCs, names, and unit prices, then upload the file. Keep the UPC column formatted as text to preserve leading zeros. |
-| **Need a different offer?** | Choose a template and select **Use template**. Enter a description, eligible UPCs, the required quantity or spend, and the savings for that template. Review the values, then select **Create and lock offer**. |
-| **My custom offers** | Select your saved offer. Choose **Review products** and add items in the quantities you want to test. Select **Add Coupon**, choose **Individual codes** or **Shared fetch code** when available, then select **Add coupons and go to checkout**. |
-| **Import a basket** | If you already have a saved basket, upload or paste its JSON. Choose **Preview**, then **Load as new transaction** to open it in checkout. |
+On Home, select **Start with your own offer**. If the offer is already in **My custom offers**, select it and go straight to **Review products**. Use **Edit** to change an existing offer.
 
-![The Create an offer form shows the description, required quantity, and UPC fields alongside My custom offers.](docs/retailer-pos/custom-offer.jpg)
+To create an offer, follow these steps.
 
-At checkout, use **Product Library**, enter a UPC, or scan a product barcode to add another item. Under **Coupons and savings**, use **Add coupon** to enter or scan a code, or **Browse offers** to add another offer to the current transaction. Check the coupons you want to apply, run **Check Discount**, and download the updated test sheet.
+1. **Add your products if needed.** Select **Upload your products** to add UPCs, names and prices to the Product Library using the CSV template. You can also enter a new product’s name and price while creating the offer.
+2. Select **Create offer** and choose a template that matches your offer.
+3. Enter a description, the eligible 12-digit UPCs and the purchase rules. Separate UPCs with commas. If Pulse flags a code, check all 12 digits against the barcode, including any leading zero.
+4. Set the savings. For “Buy 2, save $1,” enter **2** for the minimum quantity and **100** for the discount in cents.
+
+   ![Create offer form with product codes, a minimum quantity of two and a $1 discount](docs/retailer-pos/custom-offer.jpg)
+
+5. Select **Create and lock offer**. In **My custom offers**, select the saved offer, choose **Review products** and add the items. Continue to checkout.
+6. [Check the discount](#check-the-discount) and download the test sheet. Make sure your products and prices are set up on the test register, then [repeat the sale](#replay-the-basket-at-your-register).
 
 ## Test more scenarios
 
-Open **Test Suite** on an offer card to explore the scenarios available for that offer. Choose a scenario, review its basket and expected outcome, then select **Run test**. Download the scenario’s PDF to repeat it at the register. **Prepare all PDFs** prepares sheets for the full set of scenarios for that offer.
+Open **More tests** on an offer card. Choose a test, review **What to expect** and select **Run test**. For the same buy-two offer, try both baskets.
 
-When you finish a checkout, select **End transaction** and confirm to clear the basket and coupons before starting an independent test. You can revisit saved checks in **Transaction history**.
+| Basket | Subtotal | Expected discount | Total before tax |
+| --- | ---: | ---: | ---: |
+| 1 bottle | $2.49 | $0.00 | $2.49 |
+| 2 bottles | $4.98 | $1.00 | $3.98 |
+
+![More tests showing one bottle when two are required, so no discount is expected](docs/retailer-pos/more-tests.jpg)
+
+A zero discount is correct for one bottle. If you change the basket, Pulse updates the expected result when it recognizes the test. **Needs review** means you should compare the result with the offer rules yourself. **Reset to original** restores the starting basket.
+
+**Create test sheets** uses the original scenarios. To include **Multiple coupons**, choose that test and select an **Additional offer** first. Otherwise, Pulse skips it and shows how many sheets are ready.
+
+## Resume checkout or review past results
+
+- **Resume checkout** appears on Home only when a sale is in progress.
+- **Past results** on Home lets you reopen a saved check and download its test sheet.
+- To start over, select **Sale actions → End sale** at checkout. This clears the basket and coupons. Past results stay saved.
+- If you already have a basket in JSON format, use **Sale actions → Import basket JSON** at checkout.
 
 ## If your register and Pulse disagree
 
 | What you see | What to check first |
 | --- | --- |
-| The subtotals differ | Compare each UPC, quantity, and unit price with the sheet. Check whether a store or loyalty promotion changed the basket before 8112 validation. |
-| The subtotals match, but a different coupon applies | Open **Requirements** for the offer. Compare the eligible UPCs and the complete coupon codes sent for validation, including scan order. Generate a fresh code and test sheet if a fetch code expired or was already used. |
-| The SDK returns the expected discount, but the register total differs | Check how the POS applies `discount_in_cents`. A value of `100` means $1.00. Compare the totals before tax. For implementation details, see the [SDK integration guides](README.md#choose-the-right-guide). |
+| The subtotals differ | Compare UPCs, quantities and unit prices with the sheet. Check for store or loyalty discounts. |
+| A different coupon applies, or none applies | Open **Requirements**. Check eligible products, minimum quantity or spend, and the coupon scan order. Compare the codes with the latest sheet. |
+| A coupon was redeemed in Pulse | Open the sale and choose **Undo redemption** if available. Otherwise, get a new coupon. Check the discount again and download a fresh sheet. |
+| A shared code expired | Generate a new code and download an updated sheet before retrying. |
+| The discount matches but the total differs | Compare totals before tax. Ask your POS team to check that the discount was applied once and converted from cents to dollars. |
+
+## Integrate the TCB SDK into your live POS
+
+When the test results match, share the [TCB Basket Validation SDK integration guides](README.md#choose-the-right-guide) with your POS team. Follow the [checkout and redemption guide](8112-Redemption.md) to validate coupons before payment and redeem only the applied coupons after payment succeeds.
