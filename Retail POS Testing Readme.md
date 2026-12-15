@@ -15,9 +15,11 @@ flowchart TD
         Custom["Create or select a custom offer"] --> Basket
         Basket --> Checkout["Go to checkout and select coupons"]
         Checkout --> Check["Check discount"]
+        Check -->|Changed products or coupons| Recheck["Check discount again"]
     end
 
-    Check --> Sheet["Download test sheet"]
+    Check --> Sheet["Download POS test sheet"]
+    Recheck --> Sheet
 
     subgraph Register["At your test register"]
         Scan["Scan products first, then coupons"]
@@ -50,15 +52,30 @@ If the results differ, [check what to fix](#if-your-register-and-pulse-disagree)
 
 ## Check the discount
 
-At checkout, check the quantity and price. You can search for another item, scan its barcode or select **Remove**. Under **Coupons**, uncheck a coupon to leave it out, or use **Add coupon** to enter or scan another code.
+Check the unit price and quantity in **Your basket**. The amount beside each product is its line total. Two bottles at $2.49 each give you a **$4.98 subtotal**.
 
-Select **Check discount**. Check which coupon applied and how much it saved. For two bottles at $2.49 each, the total before tax should be **$3.98**.
+![Checkout with two bottles, quantity controls and the selected coupon](docs/retailer-pos/basket.jpg)
 
-![Checkout showing a $4.98 subtotal, $1 coupon discount and $3.98 total before tax](docs/retailer-pos/checkout.jpg)
+### Change the sale if needed
 
-Select **Download test sheet**. If you change the basket or coupons, check the discount again and download a new sheet.
+- **Change quantities.** Use **+** or **−**, or type a number. Select **Remove** to take a product out. For this offer, reducing the quantity to one shows **Add 1 more item to qualify**. Set it back to two for this test.
+- **Choose other qualifying products.** Select **View offer products** beside **Your basket**. Adjust the items under each offer. **Update basket** keeps your coupons. **Cancel** leaves the sale unchanged.
+- **Add other products.** Search or scan a barcode. Open **More ways to add products** for the camera or Product Library.
+- **Change coupons.** Uncheck a coupon to leave it out. Select **Add coupon** to enter or scan a code, or **Add offer** to choose another offer.
 
-> **Keep the coupons available for your register.** Checking the discount does not use them. Skip **Redeem coupons** in Pulse if you plan to scan them at your register.
+![View offer products showing items already in the basket and the Update basket button](docs/retailer-pos/offer-products.jpg)
+
+### Check your savings
+
+Select **Check discount** to confirm which coupons applied. Pulse shows progress for simple quantity offers. For other rules, use **Requirements** on the offer card.
+
+In this example, one coupon saves **$1.00**. The total before tax is **$3.98**.
+
+![Checkout showing the subtotal, $1 savings, one applied coupon and $3.98 total before tax](docs/retailer-pos/checkout.jpg)
+
+Select **Download POS test sheet**. If you edit the basket or change coupons, the previous result clears. Select **Check discount again** and download a fresh sheet.
+
+> **Testing at your register?** Checking the discount leaves coupons available to scan. Skip **Test redemption in Pulse** because redeeming a coupon uses it.
 
 ## Replay the basket at your register
 
@@ -104,8 +121,9 @@ A zero discount is correct for one bottle. If you change the basket, Pulse updat
 
 - **Resume checkout** appears on Home only when a sale is in progress.
 - **Past results** on Home lets you reopen a saved check and download its test sheet.
-- To start over, select **Sale actions → End sale** at checkout. This clears the basket and coupons. Past results stay saved.
-- If you already have a basket in JSON format, use **Sale actions → Import basket JSON** at checkout.
+- To try a variation in a new tab, select **More actions → Copy sale**.
+- To start over, select **More actions → End sale** at checkout. This clears the basket and coupons. Past results stay saved.
+- If you already have a basket in JSON format, use **More actions → Import basket JSON** at checkout.
 
 ## If your register and Pulse disagree
 
