@@ -162,6 +162,30 @@ The sample below uses a different dish soap priced at $2.89. The same two-item m
 | A bundled coupon barcode expired | Generate a new code and download an updated sheet before retrying. |
 | The discount matches but the total differs | Compare totals before tax. Ask your POS team to check that the discount was applied once and converted from cents to dollars. |
 
+## Before you go live
+
+Complete these checks with your POS team in the test environment before enabling Universal Coupons in production.
+
+### Coupon validation
+
+- [ ] Confirm that eligible products qualify and ineligible products do not.
+- [ ] Test baskets just below and exactly at the minimum quantity and spending requirements.
+- [ ] Test individual and bundled coupon barcodes in separate transactions.
+- [ ] Test multiple coupons in one transaction.
+- [ ] Change products or quantities and confirm the discount recalculates correctly.
+
+### Transaction processing
+
+- [ ] Confirm that the POS redeems only applied coupons after payment succeeds.
+- [ ] Cancel a transaction before payment and confirm no coupons are redeemed. Then void a redeemed test transaction and verify the rollback.
+- [ ] Simulate a network failure and verify that retrying does not redeem a coupon twice.
+
+### Register verification
+
+- [ ] Confirm that the same coupons apply in Pulse and at the test register.
+- [ ] Match the register subtotal, discount and total before tax to the POS test sheet.
+- [ ] Resolve any discrepancies and repeat the affected tests.
+
 ## Integrate the TCB SDK into your live POS
 
 When the test results match, share the [TCB Basket Validation SDK integration guides](README.md#choose-the-right-guide) with your POS team. Follow the [checkout and redemption guide](8112-Redemption.md) to validate coupons before payment and redeem only the applied coupons after payment succeeds.
